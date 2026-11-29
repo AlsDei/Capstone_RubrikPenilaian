@@ -49,10 +49,13 @@ func run() error {
 
 	penggunaRepo := repository.NewPenggunaRepo(db)
 	authSvc := service.NewAuthService(penggunaRepo, cfg.JWTSecret)
+	auditRepo := repository.NewAuditRepo(db)
+	auditSvc := service.NewAuditService(auditRepo)
+	auditHandler := apphttp.NewAuditHandler(auditSvc)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           apphttp.NewRouter(db, authSvc, []byte(cfg.JWTSecret)),
+		Handler:           apphttp.NewRouter(db, authSvc, []byte(cfg.JWTSecret), auditHandler.Rute),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
