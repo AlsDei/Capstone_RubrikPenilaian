@@ -1,27 +1,37 @@
-# Citra dua tahap, pengguna nonroot (E10).
-# Tahap 1: kompilasi. Tahap 2: citra kecil hanya berisi biner server, biner seed, dan data seed.
-ARG GO_VERSION=1.24
+# syntax=docker/dockerfile:1
+# Dockerfile untuk aplikasi Go tim. Salin ke akar repo (sejajar dengan go.mod).
+#
+# Anggapan: paket main berada di ./cmd/server. Kalau lokasi Anda berbeda, ubah MAIN_PKG
+# di berkas .env (mis. MAIN_PKG=. bila main.go ada di akar repo). Jangan ubah Dockerfile-nya.
+# Versi Go harus >= baris "go" di go.mod Anda (ubah GO_VERSION di .env bila perlu).
 
+ARG GO_VERSION=1.23
+
+# ---- tahap 1: kompilasi ----
 FROM golang:${GO_VERSION}-alpine AS build
-ARG MAIN_PKG=./cmd/server
 WORKDIR /src
+
+# go.mod/go.sum disalin lebih dulu supaya lapisan "go mod download" ter-cache
+# selama dependensi tidak berubah (build ulang jadi cepat).
 COPY go.mod go.sum* ./
 RUN go mod download
-COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ${MAIN_PKG} \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/seed ./cmd/seed
 
+COPY . .
+ARG MAIN_PKG=./cmd/server
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ${MAIN_PKG}
+
+# ---- tahap 2: citra akhir yang kecil ----
 FROM alpine:3.20
-# tzdata: zona waktu bisnis WIB (Kamus Data bagian 7); ca-certificates untuk koneksi keluar bila ada
+# ca-certificates: perlu untuk memanggil HTTPS (mis. API GitHub, modul 7).
+# tzdata: agar time.LoadLocation("Asia/Jakarta") bekerja (modul 4 dan 6).
 RUN apk add --no-cache ca-certificates tzdata \
- && adduser -D -H -u 10001 app
-WORKDIR /app
-COPY --from=build /out/server /out/seed ./
-COPY db/seed ./db/seed
-# "docker compose run --rm app seed" menjalankan impor CSV; tanpa argumen menjalankan server
-RUN printf '#!/bin/sh\nset -e\nif [ "$1" = "seed" ]; then shift; exec /app/seed "$@"; fi\nexec /app/server "$@"\n' > /app/entrypoint.sh \
- && chmod +x /app/entrypoint.sh
+ && adduser -D -u 10001 app
 ENV TZ=Asia/Jakarta
 USER app
+WORKDIR /app
+COPY --from=build /out/server /app/server
+
+# Di DALAM container aplikasi selalu mendengarkan port 8080 (variabel PORT).
+# Port di luar (milik tim) diatur di docker-compose.yml lewat APP_PORT; kode tidak perlu tahu.
 EXPOSE 8080
-ENTRYPOINT ["/app/entrypoint.sh"]
+ENTRYPOINT ["/app/server"]

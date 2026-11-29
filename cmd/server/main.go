@@ -1,5 +1,6 @@
 // Titik masuk server: membaca konfigurasi, membuka koneksi database,
 // merangkai router, lalu menjalankan HTTP server dengan shutdown yang rapi.
+// Subperintah "seed" (server seed) mengimpor CSV akun, kelompok, dan anggota lalu keluar.
 package main
 
 import (
@@ -22,6 +23,9 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "seed" {
+		os.Exit(runSeed())
+	}
 	if err := run(); err != nil {
 		log.Fatalf("server berhenti: %v", err)
 	}

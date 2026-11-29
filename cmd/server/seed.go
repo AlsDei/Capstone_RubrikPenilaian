@@ -1,61 +1,62 @@
-// Program seed: impor CSV akun, kelompok, dan anggota (BASE-01, BASE-04).
+package main
+
+// Subperintah "seed": impor CSV akun, kelompok, dan anggota (BASE-01, BASE-04).
 //
 //	docker compose run --rm app seed
 //
 // Env: DATABASE_URL (wajib), SEED_PASSWORD (wajib, 8-72 byte; kata sandi semua akun seed),
-// SEED_DIR (opsional, default db/seed). Kode keluar 0 bila semua baris masuk atau dilewati,
-// 1 bila ada kegagalan fatal, 2 bila ada baris rusak (sisanya tetap masuk).
-package main
+// SEED_DIR (opsional; bila diisi, CSV dibaca dari folder itu, bila tidak dari CSV yang tersemat).
+// Kode keluar 0 bila semua baris masuk atau dilewati, 1 bila ada kegagalan fatal,
+// 2 bila ada baris rusak (sisanya tetap masuk).
 
 import (
 	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"time"
 
-	_ "github.com/jackc/pgx/v5/stdlib" // driver "pgx" untuk database/sql
-	"golang.org/x/crypto/bcrypt"
-
+	seeddata "github.com/AlsDei/Capstone_RubrikPenilaian/db/seed"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/auth"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/seed"
 )
 
-func main() { os.Exit(run()) }
-
-func run() int {
+func runSeed() int {
 	dsn := os.Getenv("DATABASE_URL")
 	pw := os.Getenv("SEED_PASSWORD")
-	dir := os.Getenv("SEED_DIR")
-	if dir == "" {
-		dir = "db/seed"
-	}
 	if dsn == "" {
-		return gagal("DATABASE_URL wajib diisi")
+		return seedGagal("DATABASE_URL wajib diisi")
 	}
 	if len(pw) < 8 || len(pw) > 72 {
-		return gagal("SEED_PASSWORD wajib diisi (8-72 byte; batas 72 dari bcrypt)")
+		return seedGagal("SEED_PASSWORD wajib diisi (8-72 byte; batas 72 dari bcrypt)")
+	}
+
+	var sumber fs.FS = seeddata.FS
+	if dir := os.Getenv("SEED_DIR"); dir != "" {
+		sumber = os.DirFS(dir)
 	}
 
 	// Satu hash dipakai semua akun seed: cukup untuk data fiktif dan jauh lebih cepat.
-	hash, err := bcrypt.GenerateFromPassword([]byte(pw), 10)
+	hash, err := auth.HashPassword(pw)
 	if err != nil {
-		return gagal("hash gagal: %v", err)
+		return seedGagal("hash gagal: %v", err)
 	}
 
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
-		return gagal("buka database: %v", err)
+		return seedGagal("buka database: %v", err)
 	}
 	defer db.Close()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	if err := db.PingContext(ctx); err != nil {
-		return gagal("database tidak terjangkau: %v", err)
+		return seedGagal("database tidak terjangkau: %v", err)
 	}
 
-	hasil, err := seed.Run(ctx, seed.NewDB(db), os.DirFS(dir), string(hash))
+	hasil, err := seed.Run(ctx, seed.NewDB(db), sumber, hash)
 	rusak := 0
 	for _, h := range hasil {
 		// Laporan per berkas mengikuti Kamus Data bagian 5: diproses, berhasil, gagal[{baris, alasan}].
@@ -75,7 +76,7 @@ func run() int {
 		rusak += len(h.Galat)
 	}
 	if err != nil {
-		return gagal("%v", err)
+		return seedGagal("%v", err)
 	}
 	if rusak > 0 {
 		return 2
@@ -83,7 +84,7 @@ func run() int {
 	return 0
 }
 
-func gagal(format string, a ...any) int {
+func seedGagal(format string, a ...any) int {
 	fmt.Fprintf(os.Stderr, "seed gagal: "+format+"\n", a...)
 	return 1
 }

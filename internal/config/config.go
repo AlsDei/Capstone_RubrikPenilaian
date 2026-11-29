@@ -8,7 +8,7 @@ import (
 
 // Config berisi seluruh pengaturan runtime aplikasi.
 type Config struct {
-	HTTPAddr           string // alamat dengar di dalam container (selalu :8080)
+	HTTPAddr           string // alamat dengar di dalam container (":" + PORT, bawaan :8080)
 	DatabaseURL        string
 	JWTSecret          string
 	CORSAllowedOrigins string
@@ -16,9 +16,10 @@ type Config struct {
 
 // Load membaca env dan gagal bila ada nilai wajib yang kosong.
 // Rahasia hanya boleh datang dari env, tidak pernah dari berkas di repo.
+// PORT mengikuti kontrak paket Docker dosen (di dalam container selalu 8080).
 func Load() (Config, error) {
 	c := Config{
-		HTTPAddr:           getenv("HTTP_ADDR", ":8080"),
+		HTTPAddr:           ":" + getenv("PORT", "8080"),
 		DatabaseURL:        os.Getenv("DATABASE_URL"),
 		JWTSecret:          os.Getenv("JWT_SECRET"),
 		CORSAllowedOrigins: getenv("CORS_ALLOWED_ORIGINS", "http://localhost:3110"),

@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.env.*
+*.md
+docs/
+frontend/
+# db/seed ikut konteks build karena CSV disematkan ke biner (go:embed); migrasi dibaca Postgres, bukan aplikasi.
+db/migrations/
+docker-compose*.yml
+Dockerfile
+*.test
+coverage.out

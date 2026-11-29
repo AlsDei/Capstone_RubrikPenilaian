@@ -4,3 +4,5 @@
 node_modules/
 frontend/dist/
 *.log
+coverage.out
+*.test
