@@ -3,28 +3,28 @@ package service
 import (
 	"context"
 	"errors"
-	"time"
-	"unicode/utf8"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/auth"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
+	"time"
+	"unicode/utf8"
 )
 
 var (
-	ErrKredensialSalah = errors.New("kredensial salah")
-	ErrTidakPerluGanti = errors.New("tidak perlu ganti password")
+	ErrKredensialSalah  = errors.New("kredensial salah")
+	ErrTidakPerluGanti  = errors.New("tidak perlu ganti password")
 	ErrValidasiPassword = errors.New("password tidak memenuhi syarat")
 )
 
 type LoginHasil struct {
-	Token string
-	Identitas string
-	Nama string
-	Peran string
+	Token              string
+	Identitas          string
+	Nama               string
+	Peran              string
 	HarusGantiPassword bool
 }
 
 type AuthService struct {
-	repo repository.PenggunaRepo
+	repo      repository.PenggunaRepo
 	jwtSecret []byte
 }
 
@@ -38,7 +38,7 @@ func (s *AuthService) Login(ctx context.Context, identitas, password string, now
 	if err != nil {
 		return nil, err
 	}
-	
+
 	if p == nil {
 		return nil, ErrKredensialSalah
 	}
@@ -51,11 +51,11 @@ func (s *AuthService) Login(ctx context.Context, identitas, password string, now
 		return nil, err
 	}
 	return &LoginHasil{
-		Token : token,
-		Identitas : p.Identitas,
-		Nama : p.Nama,
-		Peran : p.Peran,
-		HarusGantiPassword : p.HarusGantiPassword,
+		Token:              token,
+		Identitas:          p.Identitas,
+		Nama:               p.Nama,
+		Peran:              p.Peran,
+		HarusGantiPassword: p.HarusGantiPassword,
 	}, nil
 }
 
@@ -87,10 +87,10 @@ func (s *AuthService) GantiPassword(ctx context.Context, identitas, passwordBaru
 		return nil, err
 	}
 	return &LoginHasil{
-		Token : token,
-		Identitas : p.Identitas,
-		Nama : p.Nama,
-		Peran : p.Peran,
-		HarusGantiPassword : false,
+		Token:              token,
+		Identitas:          p.Identitas,
+		Nama:               p.Nama,
+		Peran:              p.Peran,
+		HarusGantiPassword: false,
 	}, nil
 }

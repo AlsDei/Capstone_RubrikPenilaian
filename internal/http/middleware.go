@@ -2,16 +2,16 @@ package http
 
 import (
 	"context"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/auth"
 	"net/http"
 	"strings"
-	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/auth"
 )
 
 type ctxKey string
 
 const (
 	ctxIdentitas ctxKey = "identitas"
-	ctxPeran ctxKey = "peran"
+	ctxPeran     ctxKey = "peran"
 )
 
 func RequireAuth(secret []byte, peranDiizinkan ...string) func(http.Handler) http.Handler {

@@ -4,20 +4,20 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
-	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 )
 
 // Fake service untuk tes
 
 type fakeAuthSvc struct {
 	loginHasil *service.LoginHasil
-	loginErr error
+	loginErr   error
 	gantiHasil *service.LoginHasil
-	gantiErr error
+	gantiErr   error
 }
 
 func (f *fakeAuthSvc) Login(_ context.Context, _, _ string, _ time.Time) (*service.LoginHasil, error) {
@@ -32,7 +32,7 @@ func (f *fakeAuthSvc) GantiPassword(_ context.Context, _, _ string, _ time.Time)
 func buatRouterTes(svc *fakeAuthSvc) http.Handler {
 	mux := http.NewServeMux()
 	h := &AuthHandler{svc: (*service.AuthService)(nil)}
-	
+
 	mux.HandleFunc("POST /api/v1/auth/login", func(w http.ResponseWriter, r *http.Request) {
 		var req loginRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -53,10 +53,10 @@ func buatRouterTes(svc *fakeAuthSvc) http.Handler {
 			return
 		}
 		tulisJSON(w, http.StatusOK, loginResponse{
-			Token: hasil.Token,
-			Identitas: hasil.Identitas,
-			Nama: hasil.Nama,
-			Peran: hasil.Peran,
+			Token:              hasil.Token,
+			Identitas:          hasil.Identitas,
+			Nama:               hasil.Nama,
+			Peran:              hasil.Peran,
 			HarusGantiPassword: hasil.HarusGantiPassword,
 		})
 	})
@@ -69,10 +69,10 @@ func buatRouterTes(svc *fakeAuthSvc) http.Handler {
 func TestLogin_Berhasil(t *testing.T) {
 	svc := &fakeAuthSvc{
 		loginHasil: &service.LoginHasil{
-			Token: "token-palsu",
-			Identitas: "DSN01",
-			Nama: "Dosen Satu",
-			Peran: "dosen",
+			Token:              "token-palsu",
+			Identitas:          "DSN01",
+			Nama:               "Dosen Satu",
+			Peran:              "dosen",
 			HarusGantiPassword: true,
 		},
 	}

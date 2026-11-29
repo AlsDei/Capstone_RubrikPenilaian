@@ -3,10 +3,10 @@ package http
 import (
 	"encoding/json"
 	"errors"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 	"net/http"
 	"time"
 	"unicode/utf8"
-	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 )
 
 type AuthHandler struct {
@@ -23,11 +23,11 @@ type loginRequest struct {
 }
 
 type loginResponse struct {
-	Token string `json:"token"`
-	Identitas string `json:"identitas"`
-	Nama string `json:"nama"`
-	Peran string `json:"peran"`
-	HarusGantiPassword bool `json:"harus_ganti_password"`
+	Token              string `json:"token"`
+	Identitas          string `json:"identitas"`
+	Nama               string `json:"nama"`
+	Peran              string `json:"peran"`
+	HarusGantiPassword bool   `json:"harus_ganti_password"`
 }
 
 // Login POST /api/v1/auth/login.
@@ -63,11 +63,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	tulisJSON(w, http.StatusOK, loginResponse{
-		Token : hasil.Token,
-		Identitas : hasil.Identitas,
-		Nama : hasil.Nama,
-		Peran : hasil.Peran,
-		HarusGantiPassword : hasil.HarusGantiPassword,
+		Token:              hasil.Token,
+		Identitas:          hasil.Identitas,
+		Nama:               hasil.Nama,
+		Peran:              hasil.Peran,
+		HarusGantiPassword: hasil.HarusGantiPassword,
 	})
 }
 
@@ -103,10 +103,10 @@ func (h *AuthHandler) GantiPassword(w http.ResponseWriter, r *http.Request) {
 	}
 
 	tulisJSON(w, http.StatusOK, loginResponse{
-		Token : hasil.Token,
-		Identitas : hasil.Identitas,
-		Nama : hasil.Nama,
-		Peran : hasil.Peran,
-		HarusGantiPassword : hasil.HarusGantiPassword,
+		Token:              hasil.Token,
+		Identitas:          hasil.Identitas,
+		Nama:               hasil.Nama,
+		Peran:              hasil.Peran,
+		HarusGantiPassword: hasil.HarusGantiPassword,
 	})
 }

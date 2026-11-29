@@ -1,8 +1,8 @@
 package http
 
 import (
-	"net/http"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
+	"net/http"
 )
 
 // NewRouter merangkai semua rute. Rute lain (auth, rubrik, penugasan, hasil, ...)
@@ -16,6 +16,6 @@ func NewRouter(db Pinger, authSvc *service.AuthService, jwtSecret []byte) http.H
 
 	mux.Handle("POST /api/v1/auth/ganti-password",
 		RequireAuth(jwtSecret)(http.HandlerFunc(authHandler.GantiPassword)))
-		
+
 	return mux
 }

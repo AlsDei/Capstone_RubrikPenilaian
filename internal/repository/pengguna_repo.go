@@ -5,12 +5,12 @@ import (
 	"database/sql"
 	"errors"
 )
-	
+
 type Pengguna struct {
-	Identitas string
-	Nama string
-	Peran string
-	PasswordHash string
+	Identitas          string
+	Nama               string
+	Peran              string
+	PasswordHash       string
 	HarusGantiPassword bool
 }
 

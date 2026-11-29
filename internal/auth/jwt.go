@@ -1,8 +1,8 @@
 package auth
 
 import (
-	"time"
 	"github.com/golang-jwt/jwt/v5"
+	"time"
 )
 
 type klaim struct {
@@ -13,11 +13,11 @@ type klaim struct {
 // CreateToken JWT HS256 berlaku 2 jam
 func CreateToken(identitas, peran string, secret []byte, now time.Time) (string, error) {
 	c := klaim{
-		Peran : peran,
+		Peran: peran,
 		RegisteredClaims: jwt.RegisteredClaims{
-			Subject : identitas,
-			IssuedAt : jwt.NewNumericDate(now),
-			ExpiresAt : jwt.NewNumericDate(now.Add(2 * time.Hour)),
+			Subject:   identitas,
+			IssuedAt:  jwt.NewNumericDate(now),
+			ExpiresAt: jwt.NewNumericDate(now.Add(2 * time.Hour)),
 		},
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(secret)
