@@ -17,6 +17,8 @@ import (
 
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/config"
 	apphttp "github.com/AlsDei/Capstone_RubrikPenilaian/internal/http"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 )
 
 func main() {
@@ -41,9 +43,12 @@ func run() error {
 	db.SetMaxIdleConns(5)
 	db.SetConnMaxLifetime(30 * time.Minute)
 
+	penggunaRepo := repository.NewPenggunaRepo(db)
+	authSvc := service.NewAuthService(penggunaRepo, cfg.JWTSecret)
+
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           apphttp.NewRouter(db),
+		Handler:           apphttp.NewRouter(db, authSvc, []byte(cfg.JWTSecret)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
