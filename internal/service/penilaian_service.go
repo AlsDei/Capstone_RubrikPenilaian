@@ -3,16 +3,16 @@ package service
 import (
 	"context"
 	"errors"
-	"unicode/utf8"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
+	"unicode/utf8"
 )
 
 var (
 	ErrPenugasanTidakAda = errors.New("penugasan tidak ditemukan")
 	ErrBukanMilikPenilai = errors.New("penugasan bukan milik penilai ini")
-	ErrNilaiTerkunci = errors.New("nilai komponen sudah final atau dirilis")
-	ErrSedangDiproses = errors.New("komponen sedang diproses transaksi lain")
-	ErrSkorTidakValid = errors.New("skor atau kriteria tidak valid")
+	ErrNilaiTerkunci     = errors.New("nilai komponen sudah final atau dirilis")
+	ErrSedangDiproses    = errors.New("komponen sedang diproses transaksi lain")
+	ErrSkorTidakValid    = errors.New("skor atau kriteria tidak valid")
 )
 
 type PenilaianService struct {

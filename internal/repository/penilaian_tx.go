@@ -4,8 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/domain"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // kunciHasil mengambil row-level lock FOR UPDATE pada hasil_komponen.
@@ -21,7 +21,7 @@ func kunciHasil(ctx context.Context, tx *sql.Tx, kodeKelompok, komponen string) 
 	if err != nil {
 		var pgErr *pgconn.PgError
 		// lock_not_available / timeout
-		if errors.As(err, &pgErr) && pgErr.Code == "55P03" { 
+		if errors.As(err, &pgErr) && pgErr.Code == "55P03" {
 			return "", ErrSedangDiproses
 		}
 		if errors.Is(err, sql.ErrNoRows) {
@@ -89,12 +89,12 @@ func (r *penilaianRepo) SimpanDrafTx(ctx context.Context, penugasanID int64, akt
 	}
 
 	if err := CatatAudit(ctx, tx, EntriAudit{
-		Aktor : aktor,
-		Aksi : "SKOR_DISIMPAN",
-		KodeKelompok : kodeKelompok,
-		Komponen : komponen,
-		NilaiLama : nilaiLama,
-		NilaiBaru : skor,
+		Aktor:        aktor,
+		Aksi:         "SKOR_DISIMPAN",
+		KodeKelompok: kodeKelompok,
+		Komponen:     komponen,
+		NilaiLama:    nilaiLama,
+		NilaiBaru:    skor,
 	}); err != nil {
 		return nil, err
 	}
@@ -236,12 +236,12 @@ func (r *penilaianRepo) KirimPenilaianTx(ctx context.Context, penugasanID int64,
 	// Catat jejak audit
 	nilaiBaru := ambilSkorPenilaian(ctx, tx, penugasanID)
 	if err := CatatAudit(ctx, tx, EntriAudit{
-		Aktor : aktor,
-		Aksi : "SKOR_DIKIRIM",
-		KodeKelompok : kodeKelompok,
-		Komponen : komponen,
-		NilaiLama : nilaiLama,
-		NilaiBaru : nilaiBaru,
+		Aktor:        aktor,
+		Aksi:         "SKOR_DIKIRIM",
+		KodeKelompok: kodeKelompok,
+		Komponen:     komponen,
+		NilaiLama:    nilaiLama,
+		NilaiBaru:    nilaiBaru,
 	}); err != nil {
 		return nil, err
 	}

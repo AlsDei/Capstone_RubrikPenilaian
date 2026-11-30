@@ -3,20 +3,20 @@ package http
 import (
 	"bytes"
 	"context"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/auth"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
-	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/auth"
-	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
-	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 )
 
 type fakePenilaianSvc struct {
 	tugasList []repository.TugasItem
-	total int
-	detail *repository.PenilaianDetail
-	err error
+	total     int
+	detail    *repository.PenilaianDetail
+	err       error
 }
 
 func (f *fakePenilaianSvc) ListTugas(_ context.Context, _ string, _, _ int) ([]repository.TugasItem, int, error) {
@@ -48,7 +48,7 @@ func TestListTugas_DosenDiizinkan_MahasiswaDilarang(t *testing.T) {
 	secret := []byte("rahasia-tes")
 	router := buatRouterPenilaianTes(&fakePenilaianSvc{
 		tugasList: []repository.TugasItem{{PenugasanID: 1, KodeKelompok: "CP-2026-1-01"}},
-		total: 1,
+		total:     1,
 	}, secret)
 
 	tokenDosen, _ := auth.CreateToken("DSN01", "dosen", secret, time.Now())
@@ -76,7 +76,7 @@ func TestSimpanDraf_ErrorMapping(t *testing.T) {
 
 	tests := []struct {
 		nama string
-		err error
+		err  error
 		want int
 	}{
 		{"bukan milik (AC-2)", service.ErrBukanMilikPenilai, http.StatusForbidden},

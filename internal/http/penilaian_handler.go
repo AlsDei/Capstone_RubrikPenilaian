@@ -4,11 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 	"io"
 	"net/http"
 	"strconv"
-	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
-	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 )
 
 // PenilaianUseCase untuk unit test.
@@ -40,15 +40,15 @@ func (h *PenilaianHandler) Rute(mux *http.ServeMux, jwtSecret []byte) {
 }
 
 type tugasListResponse struct {
-	Data []repository.TugasItem `json:"data"`
-	Halaman int `json:"halaman"`
-	PerHalaman int `json:"per_halaman"`
-	Total int `json:"total"`
+	Data       []repository.TugasItem `json:"data"`
+	Halaman    int                    `json:"halaman"`
+	PerHalaman int                    `json:"per_halaman"`
+	Total      int                    `json:"total"`
 }
 
 type penilaianInputRequest struct {
-	Skor []repository.SkorItem `json:"skor"`
-	Catatan *string `json:"catatan"`
+	Skor    []repository.SkorItem `json:"skor"`
+	Catatan *string               `json:"catatan"`
 }
 
 // ListTugas, GET /api/v1/penilai/tugas.

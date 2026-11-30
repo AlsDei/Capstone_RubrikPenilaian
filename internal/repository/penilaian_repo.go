@@ -9,59 +9,59 @@ import (
 
 // Daftar error
 var (
-	ErrTidakDitemukan = errors.New("data tidak ditemukan")
-	ErrBukanMilik = errors.New("penugasan bukan milik penilai ini")
-	ErrNilaiTerkunci = errors.New("nilai komponen sudah final atau dirilis")
-	ErrSedangDiproses = errors.New("komponen sedang diproses transaksi lain")
+	ErrTidakDitemukan     = errors.New("data tidak ditemukan")
+	ErrBukanMilik         = errors.New("penugasan bukan milik penilai ini")
+	ErrNilaiTerkunci      = errors.New("nilai komponen sudah final atau dirilis")
+	ErrSedangDiproses     = errors.New("komponen sedang diproses transaksi lain")
 	ErrKriteriaTidakCocok = errors.New("kriteria bukan milik rubrik komponen ini")
-	ErrSkorBelumLengkap = errors.New("semua kriteria wajib diisi sebelum mengirim")
+	ErrSkorBelumLengkap   = errors.New("semua kriteria wajib diisi sebelum mengirim")
 )
 
 type TugasItem struct {
-	PenugasanID int64 `json:"penugasan_id"`
-	KodeKelompok string `json:"kode_kelompok"`
-	NamaKelompok string `json:"nama_kelompok"`
-	Komponen string `json:"komponen"`
-	NamaKomponen string `json:"nama_komponen"`
+	PenugasanID     int64  `json:"penugasan_id"`
+	KodeKelompok    string `json:"kode_kelompok"`
+	NamaKelompok    string `json:"nama_kelompok"`
+	Komponen        string `json:"komponen"`
+	NamaKomponen    string `json:"nama_komponen"`
 	StatusPenilaian string `json:"status_penilaian"`
-	StatusKomponen string `json:"status_komponen"`
+	StatusKomponen  string `json:"status_komponen"`
 }
 
 type SkorItem struct {
 	KriteriaID int64 `json:"kriteria_id"`
-	Nilai int `json:"nilai"`
+	Nilai      int   `json:"nilai"`
 }
 
 type KriteriaDetail struct {
-	ID int64 `json:"id"`
-	Nama string `json:"nama"`
-	Bobot int `json:"bobot"`
-	CPMK int `json:"cpmk"`
+	ID        int64  `json:"id"`
+	Nama      string `json:"nama"`
+	Bobot     int    `json:"bobot"`
+	CPMK      int    `json:"cpmk"`
 	Deskripsi string `json:"deskripsi"`
 }
 
 type RubrikDetail struct {
-	ID int64 `json:"id"`
-	Kode string `json:"kode"`
-	Versi int `json:"versi"`
-	Nama string `json:"nama"`
-	Terkunci bool `json:"terkunci"`
-	DibuatPada time.Time `json:"dibuat_pada"`
-	Kriteria []KriteriaDetail `json:"kriteria"`
+	ID         int64            `json:"id"`
+	Kode       string           `json:"kode"`
+	Versi      int              `json:"versi"`
+	Nama       string           `json:"nama"`
+	Terkunci   bool             `json:"terkunci"`
+	DibuatPada time.Time        `json:"dibuat_pada"`
+	Kriteria   []KriteriaDetail `json:"kriteria"`
 }
 
 type PenilaianDetail struct {
-	PenugasanID int64 `json:"penugasan_id"`
-	Penilai string `json:"-"`
-	KodeKelompok string `json:"kode_kelompok"`
-	Komponen string `json:"komponen"`
-	Status string `json:"status"`
-	StatusKomponen string `json:"status_komponen"`
-	Rubrik RubrikDetail `json:"rubrik"`
-	Skor []SkorItem `json:"skor"`
-	Catatan string `json:"catatan"`
-	DikirimPada *time.Time `json:"dikirim_pada"`
-	DiubahPada *time.Time `json:"diubah_pada"`
+	PenugasanID    int64        `json:"penugasan_id"`
+	Penilai        string       `json:"-"`
+	KodeKelompok   string       `json:"kode_kelompok"`
+	Komponen       string       `json:"komponen"`
+	Status         string       `json:"status"`
+	StatusKomponen string       `json:"status_komponen"`
+	Rubrik         RubrikDetail `json:"rubrik"`
+	Skor           []SkorItem   `json:"skor"`
+	Catatan        string       `json:"catatan"`
+	DikirimPada    *time.Time   `json:"dikirim_pada"`
+	DiubahPada     *time.Time   `json:"diubah_pada"`
 }
 
 type PenilaianRepo interface {
