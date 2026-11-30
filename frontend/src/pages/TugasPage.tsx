@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { useFetch } from '../hook/useFetch'
-import { Galat, Memuat } from '../components/stateBox'
+import { useFetch } from '../hooks/useFetch'
+import { Galat, Memuat } from '../components/StateBox'
 import type { Paginated, StatusKomponen, StatusPenilaian, TugasItem } from '../api/types'
 
 const LABEL_NILAI: Record<StatusPenilaian, string> = { belum_dinilai: 'Belum dinilai', draf: 'Draf', dikirim: 'Terkirim' }

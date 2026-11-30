@@ -5,8 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { api } from '../api/client'
 import { ApiError } from '../api/errors'
-import { useFetch } from '../hook/useFetch'
-import { Galat, Memuat } from '../components/stateBox'
+import { useFetch } from '../hooks/useFetch'
+import { Galat, Memuat } from '../components/StateBox'
 import type { Penilaian, PenilaianInput } from '../api/types'
 
 const skema = z.object({
