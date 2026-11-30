@@ -372,6 +372,9 @@ func ambilSkorPenilaian(ctx context.Context, tx *sql.Tx, penugasanID int64) any 
 		}
 		list = append(list, s)
 	}
+	if err := rows.Err(); err != nil {
+		return nil
+	}
 	if len(list) == 0 {
 		return nil
 	}
