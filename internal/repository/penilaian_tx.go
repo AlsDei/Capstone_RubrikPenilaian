@@ -74,18 +74,27 @@ func (r *penilaianRepo) SimpanDrafTx(ctx context.Context, penugasanID int64, akt
 
 	// Ubah hanya catatan/skornya tanpa reset dikirim_pada jika status penilaian sebelumnya sudah 'dikirim'
 	var penilaianID int64
+	var statusPenilaian string
 	err = tx.QueryRowContext(ctx, `
 		INSERT INTO penilaian (penugasan_id, catatan, status, diubah_pada)
 		VALUES ($1, $2, 'draf', now())
 		ON CONFLICT (penugasan_id) DO UPDATE
 		SET catatan = EXCLUDED.catatan, diubah_pada = now()
-		RETURNING id`, penugasanID, catatan).Scan(&penilaianID)
+		RETURNING id, status`, penugasanID, catatan).Scan(&penilaianID, &statusPenilaian)
 	if err != nil {
 		return nil, err
 	}
 
 	if err := upsertSkor(ctx, tx, penilaianID, skor); err != nil {
 		return nil, err
+	}
+
+	// Proposal D4: bila penilaian yang diubah sudah berstatus 'dikirim',
+	// hitung ulang nilai_total penilai dan hasil_komponen (nilai_gabungan & perlu_kalibrasi).
+	if statusPenilaian == "dikirim" {
+		if err := hitungUlangNilaiTx(ctx, tx, penugasanID, rubrikID, kodeKelompok, komponen); err != nil {
+			return nil, err
+		}
 	}
 
 	if err := CatatAudit(ctx, tx, EntriAudit{
@@ -210,26 +219,8 @@ func (r *penilaianRepo) KirimPenilaianTx(ctx context.Context, penugasanID int64,
 		return nil, ErrSkorBelumLengkap
 	}
 
-	// Hitung ulang nilai gabungan & deteksi kalibrasi dari seluruh penilaian 'dikirim'
-	kriteriaDomain, err := ambilKriteriaDomain(ctx, tx, rubrikID)
-	if err != nil {
-		return nil, err
-	}
-	penilaianDomain, err := ambilSemuaPenilaianTerkirim(ctx, tx, kodeKelompok, komponen)
-	if err != nil {
-		return nil, err
-	}
-	hasil, err := domain.HitungGabungan(kriteriaDomain, penilaianDomain)
-	if err != nil {
-		return nil, err
-	}
-	nilaiBulat := domain.BulatDuaDesimal(hasil.NilaiGabungan)
-
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE hasil_komponen
-		SET nilai_gabungan = $1, perlu_kalibrasi = $2, diubah_pada = now()
-		WHERE kode_kelompok = $3 AND komponen = $4`,
-		nilaiBulat, hasil.PerluKalibrasi, kodeKelompok, komponen); err != nil {
+	// Hitung nilai_total penilai + nilai_gabungan & kalibrasi komponen dalam transaksi yang sama
+	if err := hitungUlangNilaiTx(ctx, tx, penugasanID, rubrikID, kodeKelompok, komponen); err != nil {
 		return nil, err
 	}
 
@@ -254,6 +245,65 @@ func (r *penilaianRepo) KirimPenilaianTx(ctx context.Context, penugasanID int64,
 		return nil, err
 	}
 	return detail, nil
+}
+
+// hitungUlangNilaiTx menghitung ulang nilai_total satu penilai di tabel penugasan serta nilai_gabungan dan perlu_kalibrasi di tabel hasil_komponen.
+func hitungUlangNilaiTx(ctx context.Context, tx *sql.Tx, penugasanID, rubrikID int64, kodeKelompok, komponen string) error {
+	kriteriaDomain, err := ambilKriteriaDomain(ctx, tx, rubrikID)
+	if err != nil {
+		return err
+	}
+	skorPenilai, err := ambilSkorPenilaiMap(ctx, tx, penugasanID)
+	if err != nil {
+		return err
+	}
+	totalPenilai, err := domain.HitungTotalPenilai(kriteriaDomain, skorPenilai)
+	if err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE penugasan SET nilai_total = $1::numeric WHERE id = $2`,
+		domain.BulatDuaDesimal(totalPenilai), penugasanID); err != nil {
+		return err
+	}
+
+	penilaianDomain, err := ambilSemuaPenilaianTerkirim(ctx, tx, kodeKelompok, komponen)
+	if err != nil {
+		return err
+	}
+	hasil, err := domain.HitungGabungan(kriteriaDomain, penilaianDomain)
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `
+		UPDATE hasil_komponen
+		SET nilai_gabungan = $1::numeric, perlu_kalibrasi = $2, diubah_pada = now()
+		WHERE kode_kelompok = $3 AND komponen = $4`,
+		domain.BulatDuaDesimal(hasil.NilaiGabungan), hasil.PerluKalibrasi, kodeKelompok, komponen)
+	return err
+}
+
+func ambilSkorPenilaiMap(ctx context.Context, tx *sql.Tx, penugasanID int64) (map[int64]int, error) {
+	rows, err := tx.QueryContext(ctx, `
+		SELECT s.kriteria_id, s.nilai
+		FROM skor s
+		JOIN penilaian pn ON pn.id = s.penilaian_id
+		WHERE pn.penugasan_id = $1`, penugasanID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	m := make(map[int64]int)
+	for rows.Next() {
+		var kID int64
+		var nilai int
+		if err := rows.Scan(&kID, &nilai); err != nil {
+			return nil, err
+		}
+		m[kID] = nilai
+	}
+	return m, rows.Err()
 }
 
 func validasiKriteriaMilikRubrik(ctx context.Context, tx *sql.Tx, rubrikID int64, skor []SkorItem) error {
