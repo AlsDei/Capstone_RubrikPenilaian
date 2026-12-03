@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/domain"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
 	"unicode/utf8"
 )
@@ -92,7 +93,11 @@ func mapRepoErr(err error) error {
 		return ErrNilaiTerkunci
 	case errors.Is(err, repository.ErrSedangDiproses):
 		return ErrSedangDiproses
-	case errors.Is(err, repository.ErrKriteriaTidakCocok), errors.Is(err, repository.ErrSkorBelumLengkap):
+	case errors.Is(err, repository.ErrKriteriaTidakCocok),
+		errors.Is(err, repository.ErrSkorBelumLengkap),
+		errors.Is(err, domain.ErrTidakAdaPenilaian),
+		errors.Is(err, domain.ErrSkorKriteriaKosong),
+		errors.Is(err, domain.ErrSkorDiLuarRentang):
 		return ErrSkorTidakValid
 	default:
 		return err
