@@ -18,13 +18,14 @@ var (
 )
 
 type TugasItem struct {
-	PenugasanID     int64  `json:"penugasan_id"`
-	KodeKelompok    string `json:"kode_kelompok"`
-	NamaKelompok    string `json:"nama_kelompok"`
-	Komponen        string `json:"komponen"`
-	NamaKomponen    string `json:"nama_komponen"`
-	StatusPenilaian string `json:"status_penilaian"`
-	StatusKomponen  string `json:"status_komponen"`
+	PenugasanID     int64   `json:"penugasan_id"`
+	KodeKelompok    string  `json:"kode_kelompok"`
+	NamaKelompok    string  `json:"nama_kelompok"`
+	Komponen        string  `json:"komponen"`
+	NamaKomponen    string  `json:"nama_komponen"`
+	StatusPenilaian string  `json:"status_penilaian"`
+	StatusKomponen  string  `json:"status_komponen"`
+	NilaiTotal      *string `json:"nilai_total"`
 }
 
 type SkorItem struct {
@@ -57,6 +58,7 @@ type PenilaianDetail struct {
 	Komponen       string       `json:"komponen"`
 	Status         string       `json:"status"`
 	StatusKomponen string       `json:"status_komponen"`
+	NilaiTotal     *string      `json:"nilai_total"`
 	Rubrik         RubrikDetail `json:"rubrik"`
 	Skor           []SkorItem   `json:"skor"`
 	Catatan        string       `json:"catatan"`
@@ -90,7 +92,8 @@ func (r *penilaianRepo) ListTugasByPenilai(ctx context.Context, penilai string, 
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT p.id, p.kode_kelompok, k.nama, p.komponen, km.nama,
 		       COALESCE(pn.status, 'belum_dinilai'),
-		       COALESCE(hk.status, 'berjalan')
+		       COALESCE(hk.status, 'berjalan'),
+		       p.nilai_total::text
 		FROM penugasan p
 		JOIN kelompok k ON k.kode_kelompok = p.kode_kelompok
 		JOIN komponen km ON km.kode = p.komponen
@@ -107,12 +110,15 @@ func (r *penilaianRepo) ListTugasByPenilai(ctx context.Context, penilai string, 
 	daftar := make([]TugasItem, 0)
 	for rows.Next() {
 		var t TugasItem
+		var nilaiTotal sql.NullString
 		if err := rows.Scan(
 			&t.PenugasanID, &t.KodeKelompok, &t.NamaKelompok,
 			&t.Komponen, &t.NamaKomponen, &t.StatusPenilaian, &t.StatusKomponen,
+			&nilaiTotal,
 		); err != nil {
 			return nil, 0, err
 		}
+		t.NilaiTotal = ptrString(nilaiTotal)
 		daftar = append(daftar, t)
 	}
 	return daftar, total, rows.Err()
@@ -125,13 +131,13 @@ func (r *penilaianRepo) GetPenilaianDetail(ctx context.Context, penugasanID int6
 func getPenilaianDetail(ctx context.Context, q Querier, penugasanID int64) (*PenilaianDetail, error) {
 	var d PenilaianDetail
 	var pnID sql.NullInt64
-	var catatan sql.NullString
-	var statusPN sql.NullString
+	var catatan, statusPN, nilaiTotal sql.NullString
 	var dikirimPada, diubahPada sql.NullTime
 
 	err := q.QueryRowContext(ctx, `
 		SELECT p.id, p.penilai, p.kode_kelompok, p.komponen,
 		       COALESCE(hk.status, 'berjalan'),
+		       p.nilai_total::text,
 		       r.id, r.kode, r.versi, r.nama, r.terkunci, r.dibuat_pada,
 		       pn.id, pn.catatan, pn.status, pn.dikirim_pada, pn.diubah_pada
 		FROM penugasan p
@@ -142,6 +148,7 @@ func getPenilaianDetail(ctx context.Context, q Querier, penugasanID int64) (*Pen
 		WHERE p.id = $1`, penugasanID).Scan(
 		&d.PenugasanID, &d.Penilai, &d.KodeKelompok, &d.Komponen,
 		&d.StatusKomponen,
+		&nilaiTotal,
 		&d.Rubrik.ID, &d.Rubrik.Kode, &d.Rubrik.Versi, &d.Rubrik.Nama, &d.Rubrik.Terkunci, &d.Rubrik.DibuatPada,
 		&pnID, &catatan, &statusPN, &dikirimPada, &diubahPada,
 	)
@@ -151,6 +158,8 @@ func getPenilaianDetail(ctx context.Context, q Querier, penugasanID int64) (*Pen
 	if err != nil {
 		return nil, err
 	}
+
+	d.NilaiTotal = ptrString(nilaiTotal)
 
 	if statusPN.Valid {
 		d.Status = statusPN.String

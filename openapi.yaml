@@ -1198,6 +1198,10 @@ components:
           $ref: '#/components/schemas/StatusPenilaian'
         status_komponen:
           $ref: '#/components/schemas/StatusKomponen'
+        nilai_total:
+          allOf:
+          - $ref: '#/components/schemas/NilaiDesimal'
+          nullable: true
     Skor:
       type: object
       required:
@@ -1233,6 +1237,10 @@ components:
           $ref: '#/components/schemas/StatusPenilaian'
         status_komponen:
           $ref: '#/components/schemas/StatusKomponen'
+        nilai_total:
+          allOf:
+          - $ref: '#/components/schemas/NilaiDesimal'
+          nullable: true
         rubrik:
           $ref: '#/components/schemas/Rubrik'
         skor:
