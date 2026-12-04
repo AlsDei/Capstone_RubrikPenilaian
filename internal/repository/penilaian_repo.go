@@ -18,13 +18,13 @@ var (
 )
 
 type TugasItem struct {
-	PenugasanID     int64  `json:"penugasan_id"`
-	KodeKelompok    string `json:"kode_kelompok"`
-	NamaKelompok    string `json:"nama_kelompok"`
-	Komponen        string `json:"komponen"`
-	NamaKomponen    string `json:"nama_komponen"`
-	StatusPenilaian string `json:"status_penilaian"`
-	StatusKomponen  string `json:"status_komponen"`
+	PenugasanID     int64   `json:"penugasan_id"`
+	KodeKelompok    string  `json:"kode_kelompok"`
+	NamaKelompok    string  `json:"nama_kelompok"`
+	Komponen        string  `json:"komponen"`
+	NamaKomponen    string  `json:"nama_komponen"`
+	StatusPenilaian string  `json:"status_penilaian"`
+	StatusKomponen  string  `json:"status_komponen"`
 	NilaiTotal      *string `json:"nilai_total"`
 }
 
@@ -160,7 +160,7 @@ func getPenilaianDetail(ctx context.Context, q Querier, penugasanID int64) (*Pen
 	}
 
 	d.NilaiTotal = ptrString(nilaiTotal)
-	
+
 	if statusPN.Valid {
 		d.Status = statusPN.String
 	} else {
