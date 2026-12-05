@@ -55,10 +55,13 @@ func run() error {
 	penilaianRepo := repository.NewPenilaianRepo(db)
 	penilaianSvc := service.NewPenilaianService(penilaianRepo)
 	penilaianHandler := apphttp.NewPenilaianHandler(penilaianSvc)
+	penugasanRepo := repository.NewPenugasanRepo(db)
+	penugasanSvc := service.NewPenugasanService(penugasanRepo)
+	penugasanHandler := apphttp.NewPenugasanHandler(penugasanSvc)
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           apphttp.NewRouter(db, authSvc, []byte(cfg.JWTSecret), auditHandler.Rute, penilaianHandler.Rute),
+		Handler:           apphttp.NewRouter(db, authSvc, []byte(cfg.JWTSecret), auditHandler.Rute, penilaianHandler.Rute, penugasanHandler.Rute),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
