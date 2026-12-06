@@ -6,7 +6,7 @@ import RequireRole from './components/RequireRole'
 import ErrorPage from './pages/ErrorPage'
 import NotFoundPage from './pages/NotFoundPage'
 import KelolaPage from './pages/KelolaPage'
-import Placeholder from './pages/Placeholder'
+import NilaiPage from './pages/NilaiPage'
 import RekapPage from './pages/RekapPage'
 import LoginPage from './pages/LoginPage'
 import GantiPasswordPage from './pages/GantiPasswordPage'
@@ -42,7 +42,7 @@ export const routes: RouteObject[] = [
                     },
                     {
                         element: <RequireRole peran={['mahasiswa', 'koordinator']} />,
-                        children: [{ path: '/nilai', element: <Placeholder judul="Nilai Kelompok" /> }],
+                        children: [{ path: '/nilai', element: <NilaiPage /> }],
                     },
                     { path: '*', element: <NotFoundPage /> },
                 ],
