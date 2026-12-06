@@ -11,3 +11,6 @@ docker-compose*.yml
 Dockerfile
 *.test
 coverage.out
+capstone_tim-5b*
+BACA-SAYA.txt
+*.pem
