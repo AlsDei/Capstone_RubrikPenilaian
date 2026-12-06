@@ -21,6 +21,7 @@ type LoginHasil struct {
 	Nama               string
 	Peran              string
 	HarusGantiPassword bool
+	KodeKelompok       *string
 }
 
 type AuthService struct {
@@ -56,6 +57,7 @@ func (s *AuthService) Login(ctx context.Context, identitas, password string, now
 		Nama:               p.Nama,
 		Peran:              p.Peran,
 		HarusGantiPassword: p.HarusGantiPassword,
+		KodeKelompok:       p.KodeKelompok,
 	}, nil
 }
 
@@ -92,5 +94,6 @@ func (s *AuthService) GantiPassword(ctx context.Context, identitas, passwordBaru
 		Nama:               p.Nama,
 		Peran:              p.Peran,
 		HarusGantiPassword: false,
+		KodeKelompok:       p.KodeKelompok,
 	}, nil
 }
