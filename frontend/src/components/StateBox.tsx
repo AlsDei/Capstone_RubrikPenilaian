@@ -24,3 +24,13 @@ export function Galat({ error, onRetry }: { error: ApiError; onRetry?: () => voi
         </div>
     )
 }
+
+/** Keadaan informasi (bukan galat): tidak ada "Coba lagi" karena mengulang tidak mengubah hasilnya. */
+export function Informasi({ judul, children }: { judul: string; children: React.ReactNode }) {
+    return (
+        <div role="status" className="rounded border border-amber-300 bg-amber-50 p-4 text-amber-950">
+            <p className="font-medium">{judul}</p>
+            <div className="mt-1 text-sm">{children}</div>
+        </div>
+    )
+}
