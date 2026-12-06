@@ -24,7 +24,7 @@ type RekapItem struct {
 }
 
 type RekapHasil struct {
-	DaftarKodeKomponen []string 
+	DaftarKodeKomponen []string
 	Data               []RekapItem
 	Halaman            int
 	PerHalaman         int
