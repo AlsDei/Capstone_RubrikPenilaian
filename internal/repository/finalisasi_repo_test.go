@@ -340,3 +340,25 @@ func TestBukaKembaliDanRilis(t *testing.T) {
 		}
 	})
 }
+
+func TestFinalisasiMenghitungUlangNilaiTotal(t *testing.T) {
+	db := bukaDBTes(t)
+	d := siapFinal(t, db)
+
+	// Simulasikan nilai_total basi; finalisasi harus menghitung ulang (E4 langkah 5-6, AC-10).
+	if _, err := db.Exec(`UPDATE penugasan SET nilai_total = 0 WHERE kode_kelompok = $1`, d.kode); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewFinalisasiRepo(db).Finalisasi(context.Background(), d.koordinator, d.kode, komponenUji); err != nil {
+		t.Fatal(err)
+	}
+	for i, skor := range [][]int{{80, 70, 90}, {90, 75, 80}} {
+		var total sql.NullString
+		if err := db.QueryRow(`SELECT nilai_total::text FROM penugasan WHERE id = $1`, d.penugasan[i]).Scan(&total); err != nil {
+			t.Fatal(err)
+		}
+		if want := d.nilaiHarapan(skor); total.String != want {
+			t.Fatalf("nilai_total penilai %d = %v, want %s", i+1, total, want)
+		}
+	}
+}
