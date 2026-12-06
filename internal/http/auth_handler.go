@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
@@ -10,10 +11,15 @@ import (
 )
 
 type AuthHandler struct {
-	svc *service.AuthService
+	svc authService
 }
 
-func NewAuthHandler(svc *service.AuthService) *AuthHandler {
+type authService interface {
+	Login(context.Context, string, string, time.Time) (*service.LoginHasil, error)
+	GantiPassword(context.Context, string, string, time.Time) (*service.LoginHasil, error)
+}
+
+func NewAuthHandler(svc authService) *AuthHandler {
 	return &AuthHandler{svc: svc}
 }
 
@@ -23,11 +29,12 @@ type loginRequest struct {
 }
 
 type loginResponse struct {
-	Token              string `json:"token"`
-	Identitas          string `json:"identitas"`
-	Nama               string `json:"nama"`
-	Peran              string `json:"peran"`
-	HarusGantiPassword bool   `json:"harus_ganti_password"`
+	Token              string  `json:"token"`
+	Identitas          string  `json:"identitas"`
+	Nama               string  `json:"nama"`
+	Peran              string  `json:"peran"`
+	HarusGantiPassword bool    `json:"harus_ganti_password"`
+	KodeKelompok       *string `json:"kode_kelompok"`
 }
 
 // Login POST /api/v1/auth/login.
@@ -68,6 +75,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		Nama:               hasil.Nama,
 		Peran:              hasil.Peran,
 		HarusGantiPassword: hasil.HarusGantiPassword,
+		KodeKelompok:       hasil.KodeKelompok,
 	})
 }
 
@@ -108,5 +116,6 @@ func (h *AuthHandler) GantiPassword(w http.ResponseWriter, r *http.Request) {
 		Nama:               hasil.Nama,
 		Peran:              hasil.Peran,
 		HarusGantiPassword: hasil.HarusGantiPassword,
+		KodeKelompok:       hasil.KodeKelompok,
 	})
 }

@@ -1034,6 +1034,7 @@ components:
       - identitas
       - nama
       - harus_ganti_password
+      - kode_kelompok
       properties:
         token:
           type: string
@@ -1363,6 +1364,7 @@ components:
               - penilai
               - peran
               - status_penilaian
+              - nilai_total
               properties:
                 penugasan_id:
                   type: integer
@@ -1378,6 +1380,11 @@ components:
                   - mitra
                 status_penilaian:
                   $ref: '#/components/schemas/StatusPenilaian'
+                nilai_total:
+                  allOf:
+                  - $ref: '#/components/schemas/NilaiDesimal'
+                  nullable: true
+                  description: Total nilai penilai; null sebelum penilaian dikirim.
                 dikirim_pada:
                   type: string
                   format: date-time

@@ -10,6 +10,7 @@ export function renderApp(path: string) {
 
 export function loginSebagaiDosen() {
     useSession.getState().login({
-        token: 'token-uji', identitas: 'DSN01', nama: 'Dosen Uji', peran: 'dosen', harus_ganti_password: false,
+        token: 'token-uji', identitas: 'DSN01', nama: 'Dosen Uji', peran: 'dosen',
+        kode_kelompok: null, harus_ganti_password: false,
     })
 }

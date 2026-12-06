@@ -12,6 +12,7 @@ type Pengguna struct {
 	Peran              string
 	PasswordHash       string
 	HarusGantiPassword bool
+	KodeKelompok       *string
 }
 
 type PenggunaRepo interface {
@@ -29,15 +30,22 @@ func NewPenggunaRepo(db *sql.DB) PenggunaRepo {
 
 func (r *penggunaRepo) GetByIdentitas(ctx context.Context, identitas string) (*Pengguna, error) {
 	var p Pengguna
+	var kodeKelompok sql.NullString
 	err := r.db.QueryRowContext(ctx,
-		`SELECT identitas, nama, peran, password_hash, harus_ganti_password
-		 FROM pengguna WHERE identitas = $1`, identitas).
-		Scan(&p.Identitas, &p.Nama, &p.Peran, &p.PasswordHash, &p.HarusGantiPassword)
+		`SELECT p.identitas, p.nama, p.peran, p.password_hash, p.harus_ganti_password,
+		        CASE WHEN p.peran = 'mahasiswa' THEN ak.kode_kelompok END
+		 FROM pengguna p
+		 LEFT JOIN anggota_kelompok ak ON ak.nrp = p.identitas
+		 WHERE p.identitas = $1`, identitas).
+		Scan(&p.Identitas, &p.Nama, &p.Peran, &p.PasswordHash, &p.HarusGantiPassword, &kodeKelompok)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
+	}
+	if kodeKelompok.Valid {
+		p.KodeKelompok = &kodeKelompok.String
 	}
 	return &p, nil
 }

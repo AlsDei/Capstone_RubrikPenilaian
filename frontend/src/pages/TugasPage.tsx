@@ -37,6 +37,7 @@ export default function TugasPage() {
                                 <th scope="col" className="p-2">Komponen</th>
                                 <th scope="col" className="p-2">Penilaianku</th>
                                 <th scope="col" className="p-2">Status komponen</th>
+                                <th scope="col" className="p-2">Nilai totalku</th>
                                 <th scope="col" className="p-2"><span className="sr-only">Aksi</span></th>
                             </tr>
                         </thead>
@@ -47,6 +48,7 @@ export default function TugasPage() {
                                     <td className="p-2">{t.nama_komponen ?? t.komponen}</td>
                                     <td className="p-2">{LABEL_NILAI[t.status_penilaian]}</td>
                                     <td className="p-2">{LABEL_KOMPONEN[t.status_komponen]}</td>
+                                    <td className="p-2">{t.nilai_total ?? '—'}</td>
                                     <td className="p-2">
                                         <Link to={`/penilaian/${t.penugasan_id}`} className="text-blue-700 underline">
                                             {t.status_komponen === 'berjalan' ? 'Nilai' : 'Lihat'}
