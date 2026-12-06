@@ -8,6 +8,7 @@ package main
 // Prasyarat: migrasi dan subperintah seed sudah dijalankan. Env: DATABASE_URL (wajib),
 // DEMO_AKTOR (koordinator pelaku, bawaan KOOR01), DEMO_RILIS (banyak kelompok pertama yang
 // juga dirilis untuk demo mahasiswa, bawaan 3). Aman dijalankan ulang (yang sudah final dilewati).
+// Pengaman: wajib ALLOW_SEED_DEMO=1, mis. docker compose run --rm -e ALLOW_SEED_DEMO=1 app seed-demo
 // Hanya untuk lingkungan demo: data dibuat sebagai penilaian sungguhan dan tercatat di audit_log.
 
 import (
@@ -22,6 +23,9 @@ import (
 )
 
 func runSeedDemo() int {
+	if os.Getenv("ALLOW_SEED_DEMO") != "1" {
+		return seedGagal("seed-demo menulis penilaian contoh sebagai data sungguhan; jalankan dengan ALLOW_SEED_DEMO=1 hanya di lingkungan demo")
+	}
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
 		return seedGagal("DATABASE_URL wajib diisi")

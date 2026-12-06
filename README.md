@@ -19,7 +19,7 @@ Kontrak API: [`openapi.yaml`](openapi.yaml).
    Mengubah CSV berarti membangun ulang citra (`docker compose up -d --build app`). Untuk mencoba CSV lain tanpa build ulang, isi `SEED_DIR` ke folder di dalam container.
 4. Periksa: `curl http://localhost:8110/healthz`
 5. (Hanya untuk demo) Isi penilaian contoh agar `GET /api/v1/rekap` menjawab 200: `docker compose run --rm app seed-demo`
-   (setiap kelompok x komponen mendapat satu dosen dan satu mitra, dua penilaian terkirim, lalu difinalisasi lewat alur yang sama dengan API; `DEMO_RILIS`, bawaan 3, menentukan berapa kelompok pertama yang juga dirilis agar halaman nilai mahasiswa terisi. Idempoten, aman diulang. Jangan dijalankan pada data penilaian sungguhan.)
+   (setiap kelompok x komponen mendapat satu dosen dan satu mitra, dua penilaian terkirim, lalu difinalisasi lewat alur yang sama dengan API; `DEMO_RILIS`, bawaan 3, menentukan berapa kelompok pertama yang juga dirilis agar halaman nilai mahasiswa terisi. Idempoten, aman diulang. Jangan dijalankan pada data penilaian sungguhan. Pengaman: perintah menolak jalan kecuali `ALLOW_SEED_DEMO=1`, yaitu `docker compose run --rm -e ALLOW_SEED_DEMO=1 app seed-demo`.)
 
 Mati: `docker compose down` (data tetap) atau `docker compose down -v` (data dihapus, migrasi dijalankan ulang).
 Log: `docker compose logs -f app`.

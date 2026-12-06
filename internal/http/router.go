@@ -19,7 +19,7 @@ func NewRouter(db Pinger, authSvc *service.AuthService, jwtSecret []byte, tambah
 	mux.HandleFunc("POST /api/v1/auth/login", authHandler.Login)
 
 	mux.Handle("POST /api/v1/auth/ganti-password",
-		RequireAuth(jwtSecret)(http.HandlerFunc(authHandler.GantiPassword)))
+		RequireAuthGanti(jwtSecret)(http.HandlerFunc(authHandler.GantiPassword)))
 
 	for _, daftar := range tambahan {
 		daftar(mux, jwtSecret)
