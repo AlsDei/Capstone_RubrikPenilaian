@@ -1,6 +1,7 @@
 // Titik masuk server: membaca konfigurasi, membuka koneksi database,
 // merangkai router, lalu menjalankan HTTP server dengan shutdown yang rapi.
 // Subperintah "seed" (server seed) mengimpor CSV akun, kelompok, dan anggota lalu keluar.
+// Subperintah "seed-demo" mengisi penilaian contoh untuk demo (lihat seed_demo.go).
 package main
 
 import (
@@ -25,6 +26,9 @@ import (
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "seed" {
 		os.Exit(runSeed())
+	}
+	if len(os.Args) > 1 && os.Args[1] == "seed-demo" {
+		os.Exit(runSeedDemo())
 	}
 	if err := run(); err != nil {
 		log.Fatalf("server berhenti: %v", err)
@@ -70,12 +74,19 @@ func run() error {
 	komponenRepo := repository.NewKomponenRepo(db)
 	komponenSvc := service.NewKomponenService(komponenRepo)
 	komponenHandler := apphttp.NewKomponenHandler(komponenSvc)
+	rubrikRepo := repository.NewRubrikRepo(db)
+	rubrikSvc := service.NewRubrikService(rubrikRepo)
+	rubrikHandler := apphttp.NewRubrikHandler(rubrikSvc)
+	nilaiKelompokRepo := repository.NewNilaiKelompokRepo(db)
+	nilaiKelompokSvc := service.NewNilaiKelompokService(nilaiKelompokRepo)
+	nilaiKelompokHandler := apphttp.NewNilaiKelompokHandler(nilaiKelompokSvc)
 
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
 		Handler: apphttp.CORS(cfg.CORSAllowedOrigins)(apphttp.NewRouter(
 			db, authSvc, []byte(cfg.JWTSecret),
 			auditHandler.Rute, penilaianHandler.Rute, penugasanHandler.Rute, rekapHandler.Rute, hasilHandler.Rute, hasilBacaHandler.Rute, komponenHandler.Rute,
+			rubrikHandler.Rute, nilaiKelompokHandler.Rute,
 		)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
