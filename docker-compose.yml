@@ -2,7 +2,7 @@
 #
 #   docker compose up -d --build --wait                    # bangun dan jalankan aplikasi + database
 #   docker compose run --rm app seed                       # impor akun, kelompok, anggota (idempoten)
-#   docker compose run --rm app seed-demo                  # hanya demo: isi penilaian contoh 30 kelompok x 4 komponen (idempoten)
+#   docker compose run --rm -e ALLOW_SEED_DEMO=1 app seed-demo  # hanya demo: isi penilaian contoh 30 kelompok x 4 komponen (idempoten)
 #   docker compose logs -f app                             # lihat log aplikasi
 #   docker compose down                                    # matikan, DATA TETAP ADA (di volume)
 #   docker compose down -v                                 # matikan DAN hapus data (migrasi dijalankan ulang)
