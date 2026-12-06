@@ -9,6 +9,7 @@ import Placeholder from './pages/Placeholder'
 import LoginPage from './pages/LoginPage'
 import GantiPasswordPage from './pages/GantiPasswordPage'
 import PenilaianPage from './pages/PenilaianPage'
+import StatusPage from './pages/StatusPage'
 import TugasPage from './pages/TugasPage'
 
 export const routes: RouteObject[] = [
@@ -33,7 +34,7 @@ export const routes: RouteObject[] = [
                         element: <RequireRole peran={['koordinator']} />,
                         children: [
                             { path: '/kelola', element: <Placeholder judul="Kelola Rubrik dan Penugasan" /> },
-                            { path: '/status', element: <Placeholder judul="Status Komponen" /> },
+                            { path: '/status', element: <StatusPage /> },
                             { path: '/rekap', element: <Placeholder judul="Rekap Nilai" /> },
                         ],
                     },

@@ -14,3 +14,17 @@ export function loginSebagaiDosen() {
         kode_kelompok: null, harus_ganti_password: false,
     })
 }
+
+export function loginSebagaiKoordinator() {
+    useSession.getState().login({
+        token: 'token-uji', identitas: 'KOOR01', nama: 'Koordinator Uji', peran: 'koordinator',
+        kode_kelompok: null, harus_ganti_password: false,
+    })
+}
+
+export function loginSebagaiMahasiswa() {
+    useSession.getState().login({
+        token: 'token-uji', identitas: 'MHS01', nama: 'Mahasiswa Uji', peran: 'mahasiswa',
+        kode_kelompok: 'CP-2026-1-01', harus_ganti_password: false,
+    })
+}
