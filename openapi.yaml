@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Penilaian Multi-Penilai dan Rubrik (Tim 5-B, MyIF Capstone Modul 5)
-  version: 0.3.0
+  version: 0.4.0
   description: Kontrak API Tim 5-B (Modul 5 Penilaian Multi-Penilai dan Rubrik). Format error mengikuti Kamus Data Bersama
     bagian 4; masukan pengguna yang salah tidak boleh menghasilkan 500. x-peran = peran yang boleh memanggil endpoint.
 servers:
@@ -623,7 +623,7 @@ paths:
         '404':
           $ref: '#/components/responses/TidakAda404'
         '409':
-          description: STATUS_TIDAK_VALID
+          description: STATUS_TIDAK_VALID atau SEDANG_DIPROSES
           content:
             application/json:
               schema:
@@ -654,7 +654,7 @@ paths:
         '404':
           $ref: '#/components/responses/TidakAda404'
         '409':
-          description: BELUM_FINAL atau STATUS_TIDAK_VALID
+          description: BELUM_FINAL, STATUS_TIDAK_VALID, atau SEDANG_DIPROSES
           content:
             application/json:
               schema:

@@ -61,12 +61,15 @@ func run() error {
 	rekapRepo := repository.NewRekapRepo(db)
 	rekapSvc := service.NewRekapService(rekapRepo)
 	rekapHandler := apphttp.NewRekapHandler(rekapSvc)
+	finalisasiRepo := repository.NewFinalisasiRepo(db)
+	finalisasiSvc := service.NewFinalisasiService(finalisasiRepo)
+	hasilHandler := apphttp.NewHasilHandler(finalisasiSvc)
 
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
 		Handler: apphttp.NewRouter(
 			db, authSvc, []byte(cfg.JWTSecret),
-			auditHandler.Rute, penilaianHandler.Rute, penugasanHandler.Rute, rekapHandler.Rute,
+			auditHandler.Rute, penilaianHandler.Rute, penugasanHandler.Rute, rekapHandler.Rute, hasilHandler.Rute,
 		),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
