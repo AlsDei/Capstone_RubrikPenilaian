@@ -6,12 +6,14 @@ import (
 	"errors"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 	"net/http"
+	"strconv"
 	"time"
 	"unicode/utf8"
 )
 
 type AuthHandler struct {
-	svc authService
+	svc      authService
+	pembatas *PembatasLogin // nil = tanpa pembatasan (tes)
 }
 
 type authService interface {
@@ -20,7 +22,7 @@ type authService interface {
 }
 
 func NewAuthHandler(svc authService) *AuthHandler {
-	return &AuthHandler{svc: svc}
+	return &AuthHandler{svc: svc, pembatas: NewPembatasLogin()}
 }
 
 type loginRequest struct {
@@ -59,8 +61,16 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	hasil, err := h.svc.Login(r.Context(), req.Identitas, req.Password, time.Now())
+	now := time.Now()
+	if tunggu := h.pembatas.Diblokir(req.Identitas, now); tunggu > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(tunggu.Seconds())+1))
+		tulisError(w, http.StatusTooManyRequests, "TERLALU_BANYAK_PERMINTAAN", "terlalu banyak percobaan login gagal, coba lagi nanti")
+		return
+	}
+
+	hasil, err := h.svc.Login(r.Context(), req.Identitas, req.Password, now)
 	if errors.Is(err, service.ErrKredensialSalah) {
+		h.pembatas.Gagal(req.Identitas, now)
 		tulisError(w, http.StatusUnauthorized, "KREDENSIAL_SALAH", "identitas atau kata sandi salah")
 		return
 	}
@@ -68,6 +78,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		tulisError(w, http.StatusInternalServerError, "KESALAHAN_SERVER", "terjadi kesalahan pada server")
 		return
 	}
+	h.pembatas.Reset(req.Identitas)
 
 	tulisJSON(w, http.StatusOK, loginResponse{
 		Token:              hasil.Token,

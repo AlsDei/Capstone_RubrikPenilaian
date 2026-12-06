@@ -76,6 +76,8 @@ paths:
         Hanya bisa dipanggil bila harus_ganti_password = true.
         Setelah berhasil, harus_ganti_password menjadi false dan
         token baru diterbitkan.
+        Selama harus_ganti_password = true, token hanya sah untuk endpoint ini;
+        endpoint lain menjawab 403 DILARANG.
       security:
       - bearerAuth: []
       requestBody:

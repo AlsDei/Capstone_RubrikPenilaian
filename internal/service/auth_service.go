@@ -47,7 +47,7 @@ func (s *AuthService) Login(ctx context.Context, identitas, password string, now
 		return nil, ErrKredensialSalah
 	}
 
-	token, err := auth.CreateToken(p.Identitas, p.Peran, s.jwtSecret, now)
+	token, err := auth.CreateTokenGanti(p.Identitas, p.Peran, p.HarusGantiPassword, s.jwtSecret, now)
 	if err != nil {
 		return nil, err
 	}
