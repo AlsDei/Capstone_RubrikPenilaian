@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw'
 import type {
-    Kriteria, LoginResponse, Paginated, Penilaian, PenilaianInput, Rubrik, Skor, StatusPenilaian, TugasItem,
+    HasilDetail, HasilItem, HasilKriteria, Kriteria, KomponenItem, LoginResponse, Paginated, Penilaian,
+    PenilaianInput, Rubrik, Skor, StatusKomponen, StatusPenilaian, TugasItem,
 } from '../api/types'
 
-export function galat(status: number, kode: string, pesan: string) {
-    return HttpResponse.json({ error: { kode, pesan } }, { status })
+export function galat(status: number, kode: string, pesan: string, detail?: Record<string, unknown>) {
+    return HttpResponse.json({ error: { kode, pesan, ...(detail ? { detail } : {}) } }, { status })
 }
 
 // ---------- Data tetap ----------
@@ -16,6 +17,90 @@ const kriteria: Kriteria[] = [
 const rubrik: Rubrik = {
     id: 1, kode: 'rubrik-user-requirement', versi: 1, nama: 'Rubrik Asesmen 1',
     terkunci: false, dibuat_pada: '2026-11-20T00:00:00Z', kriteria,
+}
+
+const komponen: KomponenItem[] = [
+    { kode: 'user-requirement', nama: 'User Requirement dan Desain', rubrik_id: 1, bobot_komponen: 100, rubrik_nama: rubrik.nama },
+]
+
+function buatDetailHasil(
+    kodeKelompok: string,
+    status: StatusKomponen,
+    perluKalibrasi: boolean,
+    jumlahDikirim: number,
+    nilai: [number, number][],
+    nilaiGabungan: string,
+    total: [string, string | null],
+): HasilDetail {
+    const kelompokKe = Number(kodeKelompok.slice(-2))
+    const penilai: HasilDetail['penilai'] = [
+        {
+            penugasan_id: kelompokKe * 10 + 1,
+            penilai: 'DSN01',
+            nama_penilai: 'Dosen Uji',
+            peran: 'dosen' as const,
+            status_penilaian: 'dikirim' as const,
+            dikirim_pada: '2026-12-01T10:00:00Z',
+            nilai_total: total[0],
+        },
+        {
+            penugasan_id: kelompokKe * 10 + 2,
+            penilai: 'MTR01',
+            nama_penilai: 'Mitra Uji',
+            peran: 'mitra' as const,
+            status_penilaian: jumlahDikirim === 2 ? 'dikirim' : 'belum_dinilai',
+            dikirim_pada: jumlahDikirim === 2 ? '2026-12-01T11:00:00Z' : null,
+            nilai_total: total[1],
+        },
+    ]
+    const hasilKriteria: HasilKriteria[] = kriteria.map((item, index) => {
+        const skor: HasilKriteria['skor'] = [
+            { penilai: penilai[0].penilai, nama_penilai: penilai[0].nama_penilai, peran: penilai[0].peran, nilai: nilai[index][0] },
+        ]
+        if (jumlahDikirim === 2) {
+            skor.push({
+                penilai: penilai[1].penilai,
+                nama_penilai: penilai[1].nama_penilai,
+                peran: penilai[1].peran,
+                nilai: nilai[index][1],
+            })
+        }
+        const selisih = jumlahDikirim === 2 ? Math.abs(nilai[index][0] - nilai[index][1]) : 0
+        return {
+            kriteria_id: item.id,
+            nama: item.nama,
+            cpmk: item.cpmk,
+            bobot: item.bobot,
+            nilai_gabungan: jumlahDikirim === 2 ? ((nilai[index][0] + nilai[index][1]) / 2).toFixed(2) : null,
+            selisih,
+            perlu_kalibrasi: selisih > 10,
+            skor,
+        }
+    })
+    return {
+        kode_kelompok: kodeKelompok,
+        nama_kelompok: `Kelompok ${kodeKelompok}`,
+        komponen: 'user-requirement',
+        nama_komponen: 'User Requirement dan Desain',
+        status,
+        nilai_gabungan: nilaiGabungan,
+        perlu_kalibrasi: perluKalibrasi,
+        jumlah_penugasan: 2,
+        jumlah_dikirim: jumlahDikirim,
+        diubah_pada: '2026-12-01T12:00:00Z',
+        kriteria: hasilKriteria,
+        penilai,
+    }
+}
+
+function hasilAwal(): HasilDetail[] {
+    return [
+        buatDetailHasil('CP-2026-1-01', 'berjalan', true, 2, [[90, 70], [85, 65], [95, 75]], '77.50', ['81.20', '73.20']),
+        buatDetailHasil('CP-2026-1-02', 'berjalan', false, 2, [[82, 80], [75, 78], [90, 89]], '82.40', ['82.10', '81.80']),
+        buatDetailHasil('CP-2026-1-03', 'berjalan', false, 1, [[70, 0], [75, 0], [80, 0]], '74.20', ['74.20', null]),
+        buatDetailHasil('CP-2026-1-04', 'final', false, 2, [[90, 92], [85, 87], [88, 90]], '88.20', ['87.60', '89.10']),
+        buatDetailHasil('CP-2026-1-05', 'dirilis', false, 2, [[70, 72], [80, 82], [75, 77]], '76.30', ['75.40', '77.20']),
+    ]
 }
 
 const bobot = new Map(kriteria.map((k) => [k.id, k.bobot]))
@@ -30,6 +115,7 @@ const awal = () => ({
     skor: new Map<number, Skor[]>([[2, [{ kriteria_id: 1, nilai: 80 }]]]),
     catatan: new Map<number, string>(),
     nilaiTotal: new Map<number, string | null>([[1, null], [2, null], [3, '73.20']]),
+    hasil: hasilAwal(),
 })
 
 /** Keadaan "server" tiruan. Tes memanggil reset() agar tidak saling mempengaruhi. */
@@ -118,6 +204,108 @@ export const handlersPenilai = [
     }),
 ]
 
+// ---------- Handler koordinator (juga dipakai di dev) ----------
+function hasilItem(detail: HasilDetail): HasilItem {
+    return {
+        kode_kelompok: detail.kode_kelompok,
+        nama_kelompok: detail.nama_kelompok,
+        komponen: detail.komponen,
+        nama_komponen: detail.nama_komponen,
+        status: detail.status,
+        nilai_gabungan: detail.nilai_gabungan,
+        perlu_kalibrasi: detail.perlu_kalibrasi,
+        jumlah_penugasan: detail.jumlah_penugasan,
+        jumlah_dikirim: detail.jumlah_dikirim,
+        diubah_pada: detail.diubah_pada,
+    }
+}
+
+function cariHasil(kodeKelompok: string, kodeKomponen: string) {
+    return mockDb.state.hasil.find((hasil) => hasil.kode_kelompok === kodeKelompok && hasil.komponen === kodeKomponen)
+}
+
+export const handlersKoordinator = [
+    http.get('*/api/v1/komponen', ({ request }) => {
+        const url = new URL(request.url)
+        const halaman = Math.max(1, Number(url.searchParams.get('halaman')) || 1)
+        const perHalaman = Math.max(1, Number(url.searchParams.get('per_halaman')) || 20)
+        const mulai = (halaman - 1) * perHalaman
+        const body: Paginated<KomponenItem> = {
+            data: komponen.slice(mulai, mulai + perHalaman),
+            halaman,
+            per_halaman: perHalaman,
+            total: komponen.length,
+        }
+        return HttpResponse.json(body)
+    }),
+
+    http.get('*/api/v1/hasil', ({ request }) => {
+        const url = new URL(request.url)
+        const kodeKelompok = url.searchParams.get('kode_kelompok')
+        const kodeKomponen = url.searchParams.get('komponen')
+        const halaman = Math.max(1, Number(url.searchParams.get('halaman')) || 1)
+        const perHalaman = Math.max(1, Number(url.searchParams.get('per_halaman')) || 20)
+        const filtered = mockDb.state.hasil.filter((hasil) =>
+            (!kodeKelompok || hasil.kode_kelompok === kodeKelompok)
+            && (!kodeKomponen || hasil.komponen === kodeKomponen),
+        )
+        const mulai = (halaman - 1) * perHalaman
+        const body: Paginated<HasilItem> = {
+            data: filtered.slice(mulai, mulai + perHalaman).map(hasilItem),
+            halaman,
+            per_halaman: perHalaman,
+            total: filtered.length,
+        }
+        return HttpResponse.json(body)
+    }),
+
+    http.get('*/api/v1/hasil/:kodeKelompok/:komponen', ({ params }) => {
+        const hasil = cariHasil(String(params.kodeKelompok), String(params.komponen))
+        return hasil ? HttpResponse.json(hasil) : galat(404, 'TIDAK_DITEMUKAN', 'Hasil tidak ditemukan')
+    }),
+
+    http.post('*/api/v1/hasil/:kodeKelompok/:komponen/finalisasi', ({ params }) => {
+        const hasil = cariHasil(String(params.kodeKelompok), String(params.komponen))
+        if (!hasil) return galat(404, 'TIDAK_DITEMUKAN', 'Hasil tidak ditemukan')
+        if (hasil.status !== 'berjalan') return galat(409, 'STATUS_TIDAK_VALID', 'Status komponen tidak valid untuk aksi ini')
+        if ((hasil.jumlah_dikirim ?? 0) < 2 || (hasil.jumlah_dikirim ?? 0) < (hasil.jumlah_penugasan ?? 0)) {
+            return galat(409, 'BELUM_LENGKAP', 'Penilai yang mengirim kurang dari minimum atau masih ada penugasan belum dikirim')
+        }
+        if (hasil.perlu_kalibrasi) return galat(409, 'PERLU_KALIBRASI', 'Masih ada kriteria yang perlu kalibrasi')
+        hasil.status = 'final'
+        hasil.nilai_gabungan = hasil.nilai_gabungan ?? '82.40'
+        hasil.diubah_pada = new Date().toISOString()
+        return HttpResponse.json(hasilItem(hasil))
+    }),
+
+    http.post('*/api/v1/hasil/:kodeKelompok/:komponen/buka-kembali', async ({ params, request }) => {
+        const hasil = cariHasil(String(params.kodeKelompok), String(params.komponen))
+        if (!hasil) return galat(404, 'TIDAK_DITEMUKAN', 'Hasil tidak ditemukan')
+        const body = await request.json().catch(() => ({})) as { alasan?: unknown }
+        const alasan = typeof body.alasan === 'string' ? body.alasan.trim() : ''
+        const panjang = [...alasan].length
+        if (panjang < 10 || panjang > 500) {
+            return galat(422, 'VALIDASI_GAGAL', 'Alasan harus 10 sampai 500 karakter setelah trim', {
+                alasan: 'Alasan harus 10 sampai 500 karakter setelah trim.',
+            })
+        }
+        if (hasil.status !== 'final') return galat(409, 'STATUS_TIDAK_VALID', 'Status komponen tidak valid untuk aksi ini')
+        hasil.status = 'berjalan'
+        hasil.diubah_pada = new Date().toISOString()
+        return HttpResponse.json(hasilItem(hasil))
+    }),
+
+    http.post('*/api/v1/hasil/:kodeKelompok/:komponen/rilis', ({ params }) => {
+        const hasil = cariHasil(String(params.kodeKelompok), String(params.komponen))
+        if (!hasil) return galat(404, 'TIDAK_DITEMUKAN', 'Hasil tidak ditemukan')
+        if (hasil.status === 'berjalan') return galat(409, 'BELUM_FINAL', 'Komponen belum final')
+        if (hasil.status !== 'final') return galat(409, 'STATUS_TIDAK_VALID', 'Status komponen tidak valid untuk aksi ini')
+        hasil.status = 'dirilis'
+        hasil.diubah_pada = new Date().toISOString()
+        return HttpResponse.json(hasilItem(hasil))
+    }),
+]
+
 // ---------- Handler auth (hanya untuk tes) ----------
 const akun: Record<string, { password: string; res: Omit<LoginResponse, 'token'> }> = {
     DSN01: { password: 'rahasia123', res: { identitas: 'DSN01', nama: 'Dosen Uji', peran: 'dosen', harus_ganti_password: false, kode_kelompok: null } },
@@ -133,4 +321,4 @@ export const handlersAuth = [
     }),
 ]
 
-export const handlers = [...handlersAuth, ...handlersPenilai]
+export const handlers = [...handlersAuth, ...handlersPenilai, ...handlersKoordinator]

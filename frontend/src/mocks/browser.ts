@@ -1,4 +1,4 @@
 import { setupWorker } from 'msw/browser'
-import { handlersPenilai } from './handlers'
+import { handlersKoordinator, handlersPenilai } from './handlers'
 
-export const worker = setupWorker(...handlersPenilai)
+export const worker = setupWorker(...handlersPenilai, ...handlersKoordinator)
