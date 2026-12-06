@@ -84,3 +84,60 @@ func TestRequireAuthTokenHarusGantiPasswordHanyaBolehGantiPassword(t *testing.T)
 		t.Fatalf("token biasa: %d, want 204", c)
 	}
 }
+
+func TestKunciLoginMembedakanAlamatKlien(t *testing.T) {
+	a := httptest.NewRequest("POST", "/", nil)
+	a.RemoteAddr = "1.1.1.1:1111"
+	b := httptest.NewRequest("POST", "/", nil)
+	b.RemoteAddr = "2.2.2.2:2222"
+	if kunciLogin(a, "KOOR01") == kunciLogin(b, "KOOR01") {
+		t.Fatal("alamat berbeda harus menghasilkan kunci berbeda")
+	}
+	a2 := httptest.NewRequest("POST", "/", nil)
+	a2.RemoteAddr = "1.1.1.1:9999" // port acak tidak boleh mengubah kunci
+	if kunciLogin(a, "KOOR01") != kunciLogin(a2, "KOOR01") {
+		t.Fatal("port berbeda tidak boleh mengubah kunci")
+	}
+}
+
+func TestLoginTerblokirDariSatuAlamatTidakMengunciAlamatLain(t *testing.T) {
+	svc := &fakeAuthSvc{loginErr: service.ErrKredensialSalah}
+	h := NewAuthHandler(svc)
+	kirim := func(addr string) int {
+		req := httptest.NewRequest("POST", "/api/v1/auth/login", strings.NewReader(`{"identitas":"KOOR01","password":"salah"}`))
+		req.RemoteAddr = addr
+		rec := httptest.NewRecorder()
+		h.Login(rec, req)
+		return rec.Code
+	}
+	for i := 0; i < 5; i++ {
+		kirim("6.6.6.6:1")
+	}
+	if c := kirim("6.6.6.6:2"); c != http.StatusTooManyRequests {
+		t.Fatalf("penyerang: %d, want 429", c)
+	}
+	if c := kirim("7.7.7.7:1"); c != http.StatusUnauthorized {
+		t.Fatalf("pengguna sah dari alamat lain: %d, want 401 (bukan 429)", c)
+	}
+}
+
+func TestPembatasLoginMemoriDibatasi(t *testing.T) {
+	p := NewPembatasLogin()
+	now := time.Now()
+	for i := 0; i < maksEntriLogin+500; i++ {
+		p.Gagal(strings.Repeat("x", 1)+string(rune('a'+i%26))+time.Duration(i).String(), now)
+	}
+	if len(p.gagal) > maksEntriLogin {
+		t.Fatalf("entri %d melebihi batas %d", len(p.gagal), maksEntriLogin)
+	}
+}
+
+func TestLoginBodyTerlaluBesarDitolak(t *testing.T) {
+	h := NewAuthHandler(&fakeAuthSvc{})
+	besar := `{"identitas":"` + strings.Repeat("a", 2<<20) + `","password":"x"}`
+	rec := httptest.NewRecorder()
+	h.Login(rec, httptest.NewRequest("POST", "/api/v1/auth/login", strings.NewReader(besar)))
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "PERMINTAAN_RUSAK") {
+		t.Fatalf("status %d body %s", rec.Code, rec.Body)
+	}
+}

@@ -2,18 +2,13 @@ package http
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/domain"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 )
-
-// batasBodyHasil adalah ukuran maksimal body JSON (E6: 1 MB).
-const batasBodyHasil = 1 << 20
 
 // HasilUseCase dipisah sebagai interface agar handler mudah dites dengan fake.
 type HasilUseCase interface {
@@ -58,14 +53,9 @@ type bukaKembaliRequest struct {
 
 // BukaKembali POST /api/v1/hasil/{kode_kelompok}/{komponen}/buka-kembali
 func (h *HasilHandler) BukaKembali(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, batasBodyHasil)
-	dec := json.NewDecoder(r.Body)
-	dec.DisallowUnknownFields()
-
 	var req bukaKembaliRequest
 	// Body kosong diperlakukan sebagai alasan kosong (422), bukan JSON rusak (400).
-	if err := dec.Decode(&req); err != nil && !errors.Is(err, io.EOF) {
-		tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "body tidak dapat dibaca")
+	if !bacaBodyOpsi(w, r, &req, true) {
 		return
 	}
 	hasil, err := h.svc.BukaKembali(r.Context(), IdentitasDariContext(r.Context()),

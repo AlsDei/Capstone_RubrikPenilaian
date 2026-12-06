@@ -2,11 +2,9 @@ package http
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
-	"io"
 	"net/http"
 	"strconv"
 )
@@ -103,8 +101,7 @@ func (h *PenilaianHandler) SimpanDraf(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req penilaianInputRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "body tidak dapat dibaca")
+	if !bacaBodyJSON(w, r, &req) {
 		return
 	}
 	catatan := ""
@@ -130,9 +127,7 @@ func (h *PenilaianHandler) KirimPenilaian(w http.ResponseWriter, r *http.Request
 	}
 
 	var req penilaianInputRequest
-	err := json.NewDecoder(r.Body).Decode(&req)
-	if err != nil && !errors.Is(err, io.EOF) {
-		tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "body tidak dapat dibaca")
+	if !bacaBodyOpsi(w, r, &req, true) {
 		return
 	}
 

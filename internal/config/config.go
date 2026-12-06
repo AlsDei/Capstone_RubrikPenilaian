@@ -30,6 +30,9 @@ func Load() (Config, error) {
 	if c.JWTSecret == "" {
 		return Config{}, fmt.Errorf("JWT_SECRET wajib diisi")
 	}
+	if len(c.JWTSecret) < 32 {
+		return Config{}, fmt.Errorf("JWT_SECRET minimal 32 karakter")
+	}
 	return c, nil
 }
 

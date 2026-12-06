@@ -4,7 +4,7 @@ import "testing"
 
 func TestLoadPort(t *testing.T) {
 	t.Setenv("DATABASE_URL", "postgres://x")
-	t.Setenv("JWT_SECRET", "rahasia")
+	t.Setenv("JWT_SECRET", secretUji)
 
 	tests := []struct{ name, port, want string }{
 		{"bawaan 8080", "", ":8080"},
@@ -24,9 +24,23 @@ func TestLoadPort(t *testing.T) {
 	}
 }
 
+const secretUji = "0123456789abcdef0123456789abcdef" // 32 karakter
+
+func TestLoadSecretTerlaluPendek(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://x")
+	t.Setenv("JWT_SECRET", secretUji[:31])
+	if _, err := Load(); err == nil {
+		t.Fatal("JWT_SECRET 31 karakter seharusnya galat")
+	}
+	t.Setenv("JWT_SECRET", secretUji)
+	if _, err := Load(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestLoadWajib(t *testing.T) {
 	t.Setenv("DATABASE_URL", "")
-	t.Setenv("JWT_SECRET", "rahasia")
+	t.Setenv("JWT_SECRET", secretUji)
 	if _, err := Load(); err == nil {
 		t.Fatal("DATABASE_URL kosong seharusnya galat")
 	}

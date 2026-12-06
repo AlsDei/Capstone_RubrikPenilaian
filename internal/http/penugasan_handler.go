@@ -2,7 +2,6 @@ package http
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 
@@ -50,12 +49,8 @@ type penugasanList struct {
 
 // Tambah POST /api/v1/penugasan.
 func (h *PenugasanHandler) Tambah(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<20) // E6: body maksimal 1 MB
-	dec := json.NewDecoder(r.Body)
-	dec.DisallowUnknownFields() // E6: field tak dikenal ditolak
 	var req penugasanRequest
-	if err := dec.Decode(&req); err != nil {
-		tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "body tidak dapat dibaca")
+	if !bacaBodyJSON(w, r, &req) {
 		return
 	}
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
@@ -68,10 +69,15 @@ type rubrikList struct {
 // bacaBodyJSON membaca body JSON sesuai E6: maksimal 1 MB, field tak dikenal ditolak.
 // Bila gagal, respons 400 sudah ditulis dan hasilnya false.
 func bacaBodyJSON(w http.ResponseWriter, r *http.Request, tujuan any) bool {
+	return bacaBodyOpsi(w, r, tujuan, false)
+}
+
+// bacaBodyOpsi seperti bacaBodyJSON; bolehKosong menerima body kosong (tujuan dibiarkan nol).
+func bacaBodyOpsi(w http.ResponseWriter, r *http.Request, tujuan any, bolehKosong bool) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(tujuan); err != nil {
+	if err := dec.Decode(tujuan); err != nil && !(bolehKosong && errors.Is(err, io.EOF)) {
 		tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "body tidak dapat dibaca")
 		return false
 	}
