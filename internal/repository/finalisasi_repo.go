@@ -113,6 +113,20 @@ func (r *finalisasiRepo) Finalisasi(ctx context.Context, aktor, kodeKelompok, ko
 		}
 		nilai := domain.BulatDuaDesimal(hasil.NilaiGabungan)
 
+		// E4 langkah 5-6: nilai_total tiap penilai ikut dihitung ulang dan ditulis.
+		for _, p := range penilaian {
+			total, err := domain.HitungTotalPenilai(kriteria, p.Skor)
+			if err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, `
+				UPDATE penugasan SET nilai_total = $1::numeric
+				WHERE penilai = $2 AND kode_kelompok = $3 AND komponen = $4`,
+				domain.BulatDuaDesimal(total), p.Penilai, kodeKelompok, komponen); err != nil {
+				return err
+			}
+		}
+
 		if _, err := tx.ExecContext(ctx, `
 			UPDATE hasil_komponen
 			SET status = 'final', nilai_gabungan = $1::numeric, perlu_kalibrasi = FALSE, diubah_pada = now()
