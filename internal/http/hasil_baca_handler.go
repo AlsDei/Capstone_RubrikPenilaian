@@ -10,6 +10,7 @@ import (
 // HasilBacaUseCase dipisah sebagai interface agar handler mudah dites dengan fake.
 type HasilBacaUseCase interface {
 	Daftar(ctx context.Context, kodeKelompok, komponen string, halaman, perHalaman int) ([]repository.HasilItem, int, error)
+	Detail(ctx context.Context, kodeKelompok, komponen string) (*repository.HasilDetail, error)
 }
 
 // HasilBacaHandler melayani GET hasil untuk koordinator; aksi (POST) ada di HasilHandler.
@@ -25,6 +26,9 @@ func NewHasilBacaHandler(svc HasilBacaUseCase) *HasilBacaHandler {
 func (h *HasilBacaHandler) Rute(mux *http.ServeMux, jwtSecret []byte) {
 	mux.Handle("GET /api/v1/hasil",
 		RequireAuth(jwtSecret, "koordinator")(http.HandlerFunc(h.Daftar)))
+
+	mux.Handle("GET /api/v1/hasil/{kode_kelompok}/{komponen}",
+		RequireAuth(jwtSecret, "koordinator")(http.HandlerFunc(h.Detail)))
 }
 
 type hasilListResponse struct {
@@ -54,4 +58,14 @@ func (h *HasilBacaHandler) Daftar(w http.ResponseWriter, r *http.Request) {
 		data = []repository.HasilItem{} // JSON harus [] bukan null
 	}
 	tulisJSON(w, http.StatusOK, hasilListResponse{Data: data, Halaman: halaman, PerHalaman: perHalaman, Total: total})
+}
+
+// Detail GET /api/v1/hasil/{kode_kelompok}/{komponen}
+func (h *HasilBacaHandler) Detail(w http.ResponseWriter, r *http.Request) {
+	d, err := h.svc.Detail(r.Context(), r.PathValue("kode_kelompok"), r.PathValue("komponen"))
+	if err != nil {
+		tulisErrorHasil(w, err)
+		return
+	}
+	tulisJSON(w, http.StatusOK, d)
 }
