@@ -256,6 +256,11 @@ paths:
           $ref: '#/components/responses/Tidak401'
         '403':
           $ref: '#/components/responses/Dilarang403'
+        '422':
+          $ref: '#/components/responses/Validasi422'
+      parameters:
+      - $ref: '#/components/parameters/Halaman'
+      - $ref: '#/components/parameters/PerHalaman'
     put:
       tags:
       - Komponen

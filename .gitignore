@@ -6,3 +6,9 @@ frontend/dist/
 *.log
 coverage.out
 *.test
+# Akses server tim (RAHASIA, jangan pernah di-commit)
+capstone_tim-5b*
+BACA-SAYA.txt
+*.pem
+id_ed25519*
+id_rsa*
