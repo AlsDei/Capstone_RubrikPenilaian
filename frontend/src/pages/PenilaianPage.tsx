@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+import { useForm, type FieldPath } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { api } from '../api/client'
@@ -15,32 +15,74 @@ const skema = z.object({
     ),
     catatan: z.string().max(2000, 'Maksimal 2000 karakter'),
 })
+const skemaDraf = z.object({ nilai: z.array(z.string()), catatan: z.string() })
 type FormVals = z.infer<typeof skema>
+
+function bacaDraf(key: string, fallback: FormVals): { values: FormVals; gagal: boolean } {
+    try {
+        const raw = sessionStorage.getItem(key)
+        if (!raw) return { values: fallback, gagal: false }
+        const parsed = skemaDraf.safeParse(JSON.parse(raw))
+        if (parsed.success && parsed.data.nilai.length === fallback.nilai.length) {
+            return { values: parsed.data, gagal: false }
+        }
+        sessionStorage.removeItem(key)
+        return { values: fallback, gagal: false }
+    } catch {
+        return { values: fallback, gagal: true }
+    }
+}
 
 export default function PenilaianPage() {
     const { penugasanId } = useParams()
     const { data, error, memuat, reload } = useFetch<Penilaian>(`/penugasan/${penugasanId}/penilaian`)
 
     if (!data) return memuat ? <Memuat /> : error ? <Galat error={error} onRetry={reload} /> : null
-    return <FormPenilaian data={data} penugasanId={penugasanId!} reload={reload} />
+    return <FormPenilaian key={penugasanId} data={data} penugasanId={penugasanId!} reload={reload} />
 }
 
 function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugasanId: string; reload: () => void }) {
     const kriteria = data.rubrik.kriteria
     const terkunci = data.status_komponen !== 'berjalan'
-    const [galat, setGalat] = useState<string | null>(null)
+    const draftKey = `penilaian-draf:${penugasanId}`
+    const nilaiServer: FormVals = {
+        nilai: kriteria.map((k) => String(data.skor.find((s) => s.kriteria_id === k.id)?.nilai ?? '')),
+        catatan: data.catatan ?? '',
+    }
+    const [drafAwal] = useState(() => bacaDraf(draftKey, nilaiServer))
+    const [galat, setGalat] = useState<string | null>(
+        drafAwal.gagal ? 'Draf lokal tidak dapat dibaca dari penyimpanan browser.' : null,
+    )
     const [info, setInfo] = useState<string | null>(null)
 
     const {
-        register, handleSubmit, setError,
+        register, handleSubmit, setError, getValues,
         formState: { errors, isSubmitting },
     } = useForm<FormVals>({
         resolver: zodResolver(skema),
-        defaultValues: {
-            nilai: kriteria.map((k) => String(data.skor.find((s) => s.kriteria_id === k.id)?.nilai ?? '')),
-            catatan: data.catatan ?? '',
-        },
+        defaultValues: drafAwal.values,
     })
+
+    function simpanDrafLokal() {
+        const parsed = skemaDraf.safeParse(getValues())
+        if (!parsed.success) return
+        try {
+            sessionStorage.setItem(draftKey, JSON.stringify(parsed.data))
+        } catch {
+            setGalat('Draf lokal tidak dapat disimpan di penyimpanan browser.')
+        }
+    }
+
+    function registerDenganDraf(name: FieldPath<FormVals>) {
+        const field = register(name)
+        return {
+            ...field,
+            onChange: (event: Parameters<typeof field.onChange>[0]) => {
+                field.onChange(event)
+                simpanDrafLokal()
+            },
+        }
+    }
 
     async function proses(mode: 'draf' | 'kirim', v: FormVals) {
         setGalat(null)
@@ -58,6 +100,11 @@ function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugas
                 mode === 'draf' ? `/penugasan/${penugasanId}/penilaian` : `/penugasan/${penugasanId}/penilaian/kirim`,
                 { method: mode === 'draf' ? 'PUT' : 'POST', body: JSON.stringify(body) },
             )
+            try {
+                sessionStorage.removeItem(draftKey)
+            } catch {
+                setGalat('Tersimpan di server, tetapi draf lokal tidak dapat dihapus dari browser.')
+            }
             setInfo(mode === 'draf' ? 'Draf tersimpan.' : 'Penilaian terkirim.')
             reload()
         } catch (e) {
@@ -76,7 +123,7 @@ function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugas
             <Link to="/tugas" className="text-sm text-blue-700 underline">← Kembali ke daftar tugas</Link>
             <h1 className="mb-1 mt-2 text-xl font-semibold">Pemasukan Nilai</h1>
             <p className="mb-4 text-sm text-gray-700">
-                Kelompok {data.kode_kelompok} · Komponen {data.komponen} · Penilaianku: {data.status} · Komponen: {data.status_komponen}
+                Kelompok {data.kode_kelompok} · Komponen {data.komponen} · Penilaianku: {data.status} · Komponen: {data.status_komponen} · Nilai totalku: {data.nilai_total ?? '—'}
             </p>
             {terkunci && (
                 <p role="status" className="mb-4 rounded border border-amber-300 bg-amber-50 p-2 text-sm">
@@ -93,7 +140,7 @@ function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugas
                             id={`nilai-${k.id}`} inputMode="numeric" disabled={terkunci}
                             aria-invalid={!!errors.nilai?.[i]} aria-describedby={`err-${k.id}`}
                             className="mt-2 w-28 rounded border px-3 py-2 disabled:bg-gray-100"
-                            {...register(`nilai.${i}`)}
+                            {...registerDenganDraf(`nilai.${i}`)}
                         />
                         <p id={`err-${k.id}`} role="alert" className="mt-1 text-sm text-red-700">{errors.nilai?.[i]?.message}</p>
                     </div>
@@ -101,7 +148,7 @@ function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugas
                 <div>
                     <label htmlFor="catatan" className="block font-medium">Catatan (opsional)</label>
                     <textarea id="catatan" rows={4} disabled={terkunci}
-                        className="mt-1 w-full rounded border px-3 py-2 disabled:bg-gray-100" {...register('catatan')} />
+                        className="mt-1 w-full rounded border px-3 py-2 disabled:bg-gray-100" {...registerDenganDraf('catatan')} />
                     {errors.catatan && <p role="alert" className="text-sm text-red-700">{errors.catatan.message}</p>}
                 </div>
                 {galat && <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">{galat}</p>}

@@ -8,6 +8,7 @@ interface Sesi {
     identitas: string | null
     nama: string | null
     peran: Peran | null
+    kodeKelompok: string | null
     harusGantiPassword: boolean
 }
 
@@ -17,6 +18,7 @@ interface SessionState extends Sesi {
         identitas: string
         nama: string
         peran: Peran
+        kode_kelompok: string | null
         harus_ganti_password: boolean
     }) => void
     logout: () => void
@@ -27,6 +29,7 @@ const kosong: Sesi = {
     identitas: null,
     nama: null,
     peran: null,
+    kodeKelompok: null,
     harusGantiPassword: false,
 }
 
@@ -40,6 +43,7 @@ export const useSession = create<SessionState>()(
                     identitas: d.identitas,
                     nama: d.nama,
                     peran: d.peran,
+                    kodeKelompok: d.kode_kelompok,
                     harusGantiPassword: d.harus_ganti_password,
                 }),
             logout: () => set(kosong),

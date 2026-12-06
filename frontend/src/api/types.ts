@@ -38,7 +38,7 @@ export interface LoginResponse {
     identitas: string
     nama: string
     harus_ganti_password: boolean
-    kode_kelompok?: string | null // belum dikirim backend saat ini
+    kode_kelompok: string | null
     kedaluwarsa?: string // belum dikirim backend saat ini
 }
 
@@ -121,6 +121,7 @@ export interface TugasItem {
     nama_komponen?: string
     status_penilaian: StatusPenilaian
     status_komponen: StatusKomponen
+    nilai_total?: NilaiDesimal | null
 }
 
 export interface SkorInput {
@@ -145,6 +146,7 @@ export interface Penilaian {
     catatan?: string
     dikirim_pada?: string | null
     diubah_pada?: string | null
+    nilai_total?: NilaiDesimal | null
 }
 
 // ---------- Hasil ----------
@@ -186,6 +188,7 @@ export interface HasilPenilai {
     peran: Penilai
     status_penilaian: StatusPenilaian
     dikirim_pada?: string | null
+    nilai_total?: NilaiDesimal | null
 }
 
 export interface HasilDetail extends HasilItem {

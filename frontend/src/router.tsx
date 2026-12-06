@@ -13,14 +13,11 @@ import TugasPage from './pages/TugasPage'
 
 export const routes: RouteObject[] = [
     { path: '/login', element: <LoginPage />, errorElement: <ErrorPage /> },
-    { path: '/ganti-password', element: <GantiPasswordPage /> },
-    { path: '/tugas', element: <TugasPage /> },
-    { path: '/penilaian/:penugasanId', element: <PenilaianPage /> },
     {
         element: <RequireAuth />,
         errorElement: <ErrorPage />,
         children: [
-            { path: '/ganti-password', element: <Placeholder judul="Ganti Password" /> },
+            { path: '/ganti-password', element: <GantiPasswordPage /> },
             {
                 element: <AppLayout />,
                 children: [
@@ -28,8 +25,8 @@ export const routes: RouteObject[] = [
                     {
                         element: <RequireRole peran={['dosen', 'mitra']} />,
                         children: [
-                            { path: '/tugas', element: <Placeholder judul="Daftar Tugas" /> },
-                            { path: '/penilaian/:penugasanId', element: <Placeholder judul="Pemasukan Nilai" /> },
+                            { path: '/tugas', element: <TugasPage /> },
+                            { path: '/penilaian/:penugasanId', element: <PenilaianPage /> },
                         ],
                     },
                     {

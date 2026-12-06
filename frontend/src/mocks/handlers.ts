@@ -18,11 +18,18 @@ const rubrik: Rubrik = {
     terkunci: false, dibuat_pada: '2026-11-20T00:00:00Z', kriteria,
 }
 
+const bobot = new Map(kriteria.map((k) => [k.id, k.bobot]))
+function hitungTotal(skor: Skor[]): string {
+    const c = skor.reduce((a, s) => a + s.nilai * (bobot.get(s.kriteria_id) ?? 0), 0)
+    return `${Math.floor(c / 100)}.${String(c % 100).padStart(2, '0')}`
+}
+
 const awal = () => ({
     final: new Set<number>([3]), // penugasan 3 sudah final
     status: new Map<number, StatusPenilaian>([[1, 'belum_dinilai'], [2, 'draf'], [3, 'dikirim']]),
     skor: new Map<number, Skor[]>([[2, [{ kriteria_id: 1, nilai: 80 }]]]),
     catatan: new Map<number, string>(),
+    nilaiTotal: new Map<number, string | null>([[1, null], [2, null], [3, '73.20']]),
 })
 
 /** Keadaan "server" tiruan. Tes memanggil reset() agar tidak saling mempengaruhi. */
@@ -48,6 +55,7 @@ function penilaianDari(id: number): Penilaian | null {
         catatan: s.catatan.get(id) ?? '',
         dikirim_pada: null,
         diubah_pada: null,
+        nilai_total: s.nilaiTotal.get(id) ?? null,
     }
 }
 
@@ -67,6 +75,7 @@ export const handlersPenilai = [
             nama_komponen: 'User Requirement dan Desain',
             status_penilaian: s.status.get(id)!,
             status_komponen: s.final.has(id) ? 'final' : 'berjalan',
+            nilai_total: s.nilaiTotal.get(id) ?? null,
         }))
         const body: Paginated<TugasItem> = { data, halaman: 1, per_halaman: 20, total: data.length }
         return HttpResponse.json(body)
@@ -86,6 +95,7 @@ export const handlersPenilai = [
         if (!skorValid(body.skor ?? [])) return galat(422, 'VALIDASI_GAGAL', 'Skor harus integer 0-100')
         s.skor.set(id, body.skor ?? [])
         s.catatan.set(id, body.catatan ?? '')
+        if (s.status.get(id) === 'dikirim') s.nilaiTotal.set(id, hitungTotal(body.skor ?? [])) // revisi dihitung ulang
         if (s.status.get(id) === 'belum_dinilai') s.status.set(id, 'draf')
         return HttpResponse.json(penilaianDari(id))
     }),
@@ -103,14 +113,15 @@ export const handlersPenilai = [
         s.skor.set(id, skor)
         if (body.catatan !== undefined) s.catatan.set(id, body.catatan)
         s.status.set(id, 'dikirim')
+        s.nilaiTotal.set(id, hitungTotal(skor))
         return HttpResponse.json(penilaianDari(id))
     }),
 ]
 
 // ---------- Handler auth (hanya untuk tes) ----------
 const akun: Record<string, { password: string; res: Omit<LoginResponse, 'token'> }> = {
-    DSN01: { password: 'rahasia123', res: { identitas: 'DSN01', nama: 'Dosen Uji', peran: 'dosen', harus_ganti_password: false } },
-    DSN02: { password: 'seedpass1', res: { identitas: 'DSN02', nama: 'Dosen Baru', peran: 'dosen', harus_ganti_password: true } },
+    DSN01: { password: 'rahasia123', res: { identitas: 'DSN01', nama: 'Dosen Uji', peran: 'dosen', harus_ganti_password: false, kode_kelompok: null } },
+    DSN02: { password: 'seedpass1', res: { identitas: 'DSN02', nama: 'Dosen Baru', peran: 'dosen', harus_ganti_password: true, kode_kelompok: null } },
 }
 
 export const handlersAuth = [
