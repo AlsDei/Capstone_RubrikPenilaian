@@ -67,13 +67,16 @@ func run() error {
 	hasilRepo := repository.NewHasilRepo(db)
 	hasilSvc := service.NewHasilService(hasilRepo)
 	hasilBacaHandler := apphttp.NewHasilBacaHandler(hasilSvc)
+	komponenRepo := repository.NewKomponenRepo(db)
+	komponenSvc := service.NewKomponenService(komponenRepo)
+	komponenHandler := apphttp.NewKomponenHandler(komponenSvc)
 
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
-		Handler: apphttp.NewRouter(
+		Handler: apphttp.CORS(cfg.CORSAllowedOrigins)(apphttp.NewRouter(
 			db, authSvc, []byte(cfg.JWTSecret),
-			auditHandler.Rute, penilaianHandler.Rute, penugasanHandler.Rute, rekapHandler.Rute, hasilHandler.Rute, hasilBacaHandler.Rute,
-		),
+			auditHandler.Rute, penilaianHandler.Rute, penugasanHandler.Rute, rekapHandler.Rute, hasilHandler.Rute, hasilBacaHandler.Rute, komponenHandler.Rute,
+		)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
