@@ -1,6 +1,8 @@
 package http
 
 import (
+	"net"
+	"net/http"
 	"sync"
 	"time"
 )
@@ -8,7 +10,19 @@ import (
 const (
 	maksGagalLogin = 5
 	jendelaLogin   = 15 * time.Minute
+	maksEntriLogin = 10000
 )
+
+// kunciLogin: kegagalan dihitung per identitas DAN alamat klien, supaya orang lain tidak bisa
+// mengunci akun korban dari alamat berbeda.
+// shortcut: memakai RemoteAddr (X-Forwarded-For tidak dipercaya); di belakang reverse proxy semua klien tampak satu IP, pasang proxy yang meneruskan IP asli bila itu terjadi.
+func kunciLogin(r *http.Request, identitas string) string {
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		ip = r.RemoteAddr
+	}
+	return identitas + "|" + ip
+}
 
 // PembatasLogin membatasi percobaan login gagal per identitas (E8): maksimal 5 kegagalan
 // dalam 15 menit, lalu diblokir sampai kegagalan tertua keluar dari jendela.
@@ -61,9 +75,16 @@ func (p *PembatasLogin) Gagal(id string, now time.Time) {
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if len(p.gagal) > 10000 { // cegah memori membengkak oleh identitas karangan
+	if len(p.gagal) >= maksEntriLogin { // cegah memori membengkak oleh identitas karangan
 		for k := range p.gagal {
 			p.segarkan(k, now)
+		}
+		// shortcut: bila masih penuh, buang entri sembarang (penyerang yang membanjiri bisa melepas blokir lain); naikkan ke LRU bila perlu.
+		for k := range p.gagal {
+			if len(p.gagal) < maksEntriLogin {
+				break
+			}
+			delete(p.gagal, k)
 		}
 	}
 	p.gagal[id] = append(p.segarkan(id, now), now)
