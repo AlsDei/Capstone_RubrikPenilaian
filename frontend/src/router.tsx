@@ -5,7 +5,9 @@ import RequireAuth from './components/RequireAuth'
 import RequireRole from './components/RequireRole'
 import ErrorPage from './pages/ErrorPage'
 import NotFoundPage from './pages/NotFoundPage'
+import KelolaPage from './pages/KelolaPage'
 import Placeholder from './pages/Placeholder'
+import RekapPage from './pages/RekapPage'
 import LoginPage from './pages/LoginPage'
 import GantiPasswordPage from './pages/GantiPasswordPage'
 import PenilaianPage from './pages/PenilaianPage'
@@ -33,9 +35,9 @@ export const routes: RouteObject[] = [
                     {
                         element: <RequireRole peran={['koordinator']} />,
                         children: [
-                            { path: '/kelola', element: <Placeholder judul="Kelola Rubrik dan Penugasan" /> },
+                            { path: '/kelola', element: <KelolaPage /> },
                             { path: '/status', element: <StatusPage /> },
-                            { path: '/rekap', element: <Placeholder judul="Rekap Nilai" /> },
+                            { path: '/rekap', element: <RekapPage /> },
                         ],
                     },
                     {
