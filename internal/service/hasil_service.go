@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository"
 )
@@ -23,4 +24,13 @@ func (s *HasilService) Daftar(ctx context.Context, kodeKelompok, komponen string
 		Limit:        perHalaman,
 		Offset:       (halaman - 1) * perHalaman,
 	})
+}
+
+// Detail mengembalikan rincian hasil; ErrTidakDitemukan dari repository menjadi ErrHasilTidakAda.
+func (s *HasilService) Detail(ctx context.Context, kodeKelompok, komponen string) (*repository.HasilDetail, error) {
+	d, err := s.repo.Detail(ctx, kodeKelompok, komponen)
+	if errors.Is(err, repository.ErrTidakDitemukan) {
+		return nil, ErrHasilTidakAda
+	}
+	return d, err
 }

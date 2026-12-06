@@ -9,15 +9,23 @@ import (
 )
 
 type fakeHasilRepo struct {
-	filter repository.FilterHasil
-	data   []repository.HasilItem
-	total  int
-	err    error
+	filter         repository.FilterHasil
+	data           []repository.HasilItem
+	total          int
+	detail         *repository.HasilDetail
+	kodeDetail     string
+	komponenDetail string
+	err            error
 }
 
 func (f *fakeHasilRepo) Daftar(_ context.Context, fl repository.FilterHasil) ([]repository.HasilItem, int, error) {
 	f.filter = fl
 	return f.data, f.total, f.err
+}
+
+func (f *fakeHasilRepo) Detail(_ context.Context, kode, komponen string) (*repository.HasilDetail, error) {
+	f.kodeDetail, f.komponenDetail = kode, komponen
+	return f.detail, f.err
 }
 
 func TestHasilDaftarOffset(t *testing.T) {
@@ -52,6 +60,26 @@ func TestHasilDaftarMeneruskanHasilDanGalat(t *testing.T) {
 
 	boom := errors.New("db mati")
 	if _, _, err := NewHasilService(&fakeHasilRepo{err: boom}).Daftar(context.Background(), "", "", 1, 20); !errors.Is(err, boom) {
+		t.Fatalf("err = %v, want galat diteruskan", err)
+	}
+}
+
+func TestHasilDetail(t *testing.T) {
+	ctx := context.Background()
+
+	f := &fakeHasilRepo{detail: &repository.HasilDetail{}}
+	d, err := NewHasilService(f).Detail(ctx, "CP-2026-1-01", "user-requirement")
+	if err != nil || d == nil || f.kodeDetail != "CP-2026-1-01" || f.komponenDetail != "user-requirement" {
+		t.Fatalf("d=%v err=%v kode=%q komponen=%q", d, err, f.kodeDetail, f.komponenDetail)
+	}
+
+	_, err = NewHasilService(&fakeHasilRepo{err: repository.ErrTidakDitemukan}).Detail(ctx, "K", "k")
+	if !errors.Is(err, ErrHasilTidakAda) {
+		t.Fatalf("err = %v, want ErrHasilTidakAda", err)
+	}
+
+	boom := errors.New("db mati")
+	if _, err := NewHasilService(&fakeHasilRepo{err: boom}).Detail(ctx, "K", "k"); !errors.Is(err, boom) {
 		t.Fatalf("err = %v, want galat diteruskan", err)
 	}
 }
