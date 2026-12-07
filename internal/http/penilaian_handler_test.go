@@ -113,3 +113,38 @@ func TestKirimPenilaian_BodyKosongSukses(t *testing.T) {
 		t.Fatalf("status = %d, want 200", rec.Code)
 	}
 }
+
+func TestPenilaian_SkorTanpaNilaiDitolak(t *testing.T) {
+	secret := []byte("rahasia-tes")
+	tokenDosen, _ := auth.CreateToken("DSN01", "dosen", secret, time.Now())
+	router := buatRouterPenilaianTes(&fakePenilaianSvc{
+		detail: &repository.PenilaianDetail{PenugasanID: 1},
+	}, secret)
+
+	tests := []struct {
+		nama, body string
+		want       int
+	}{
+		{"nilai tidak dikirim", `{"skor":[{"kriteria_id":1}]}`, http.StatusUnprocessableEntity},
+		{"nilai null", `{"skor":[{"kriteria_id":1,"nilai":null}]}`, http.StatusUnprocessableEntity},
+		{"nilai 0 tetap sah", `{"skor":[{"kriteria_id":1,"nilai":0}]}`, http.StatusOK},
+	}
+	rute := []struct{ metode, path string }{
+		{http.MethodPut, "/api/v1/penugasan/1/penilaian"},
+		{http.MethodPost, "/api/v1/penugasan/1/penilaian/kirim"},
+	}
+
+	for _, tc := range tests {
+		for _, r := range rute {
+			t.Run(tc.nama+" "+r.metode, func(t *testing.T) {
+				req := httptest.NewRequest(r.metode, r.path, bytes.NewBufferString(tc.body))
+				req.Header.Set("Authorization", "Bearer "+tokenDosen)
+				rec := httptest.NewRecorder()
+				router.ServeHTTP(rec, req)
+				if rec.Code != tc.want {
+					t.Fatalf("status = %d, want %d", rec.Code, tc.want)
+				}
+			})
+		}
+	}
+}
