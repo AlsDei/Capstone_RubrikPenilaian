@@ -133,7 +133,7 @@ export default function PenugasanSection() {
                     <div>
                         <label htmlFor="penugasan-penilai" className="block text-sm font-medium">Penilai (identitas)</label>
                         <input
-                            id="penugasan-penilai" value={penilai} placeholder="mis. DSN01"
+                            id="penugasan-penilai" value={penilai} placeholder="mis. RWS"
                             onChange={(e) => setPenilai(e.target.value)} className={inputCls}
                             aria-invalid={!!errorField.penilai} aria-describedby={errorField.penilai ? errId('penilai') : undefined}
                         />

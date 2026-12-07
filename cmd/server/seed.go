@@ -5,7 +5,8 @@ package main
 //	docker compose run --rm app seed
 //
 // Env: DATABASE_URL (wajib), SEED_PASSWORD (wajib, 8-72 byte; kata sandi semua akun seed),
-// SEED_DIR (opsional; bila diisi, CSV dibaca dari folder itu, bila tidak dari CSV yang tersemat).
+// SEED_DIR (opsional; bila diisi, CSV dibaca dari folder itu, mis. folder data seed dosen apa adanya;
+// berkas yang tidak ada di sana, seperti koordinator.csv, diambil dari CSV yang tersemat).
 // Kode keluar 0 bila semua baris masuk atau dilewati, 1 bila ada kegagalan fatal,
 // 2 bila ada baris rusak (sisanya tetap masuk).
 
@@ -13,6 +14,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -35,7 +37,7 @@ func runSeed() int {
 
 	var sumber fs.FS = seeddata.FS
 	if dir := os.Getenv("SEED_DIR"); dir != "" {
-		sumber = os.DirFS(dir)
+		sumber = cadanganFS{os.DirFS(dir), seeddata.FS}
 	}
 
 	// Satu hash dipakai semua akun seed: cukup untuk data fiktif dan jauh lebih cepat.
@@ -87,4 +89,15 @@ func runSeed() int {
 func seedGagal(format string, a ...any) int {
 	fmt.Fprintf(os.Stderr, "seed gagal: "+format+"\n", a...)
 	return 1
+}
+
+// cadanganFS membuka berkas dari utama, lalu dari cadangan bila berkas tidak ada di utama.
+type cadanganFS struct{ utama, cadangan fs.FS }
+
+func (c cadanganFS) Open(nama string) (fs.File, error) {
+	f, err := c.utama.Open(nama)
+	if errors.Is(err, fs.ErrNotExist) {
+		return c.cadangan.Open(nama)
+	}
+	return f, err
 }
