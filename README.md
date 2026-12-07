@@ -11,6 +11,21 @@ Kontrak API: [`openapi.yaml`](openapi.yaml).
 | Database (`DB_PORT`) | 5510 |
 | Database tes (`TEST_DB_PORT`) | 5610 |
 
+## Alamat deploy
+| Layanan | Alamat |
+| --- | --- |
+| Frontend | http://77.216.195.90:3110 |
+| API backend | http://77.216.195.90:8110 |
+| Health check | http://77.216.195.90:8110/healthz |
+
+Akun uji dan kata sandinya tidak ditulis di repositori; mintalah ke koordinator tim. Semua akun seed wajib mengganti kata sandi pada login pertama.
+
+Memperbarui server setelah ada perubahan di `main` (di folder aplikasi di server):
+1. `git pull`
+2. `docker compose up -d --build --wait`
+
+Jangan menjalankan `seed` atau `docker compose down -v` pada server yang sudah berisi data. Bila frontend berubah, bangun ulang dengan `VITE_API_URL=http://77.216.195.90:8110` (alamat API tertanam saat build), lalu `docker compose --profile frontend up -d --force-recreate frontend`. `CORS_ALLOWED_ORIGINS` di server harus `http://77.216.195.90:3110`.
+
 ## Menjalankan backend
 1. Salin berkas `.env` tim dari koordinator ke akar repo (contoh bentuknya ada di `.env.example`). Isi juga `SEED_PASSWORD` (kata sandi untuk semua akun seed, 8-72 byte). `GO_VERSION` tidak boleh lebih rendah daripada baris `go` di `go.mod` (1.23).
 2. `docker compose up -d --build --wait`
@@ -48,3 +63,4 @@ Pastikan `CORS_ALLOWED_ORIGINS` di `.env` memuat asal frontend (`http://localhos
 ## Tes
 - Backend: `docker compose --profile test up -d --wait db_test`, lalu `go test ./...`
 - Frontend: `npm test`, `npm run lint`, dan `npm run build` (di folder `frontend/`)
+- Kontrak API (BASE-07): `go test ./internal/http -run Kontrak` memastikan rute di `openapi.yaml` dan rute yang terdaftar di kode sama persis, serta semua handler terdaftar di `cmd/server/main.go`.
