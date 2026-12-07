@@ -1,4 +1,9 @@
-// Package seed mengimpor CSV akun, kelompok, dan anggota (BASE-01, BASE-04, E10).
+// Package seed mengimpor CSV seed bersama dari dosen: akun, kelompok, dan anggota (BASE-01, BASE-04, E10).
+//
+// Berkas dosen.csv, mitra.csv, mahasiswa.csv, kelompok.csv, dan anggota_kelompok.csv dibaca apa adanya
+// (Kamus Data bagian 6). Kolom dicari menurut nama header; kolom lain (email, angkatan, ipk, pembimbing)
+// diabaikan dan ipk tidak pernah disimpan karena data sensitif. koordinator.csv milik tim, karena seed
+// dosen tidak memuat akun koordinator.
 //
 // Sifat impor:
 //   - idempoten: baris yang sudah ada dilewati (ON CONFLICT DO NOTHING), jadi aman dijalankan berulang;
@@ -63,36 +68,39 @@ type Hasil struct {
 
 type tabel struct {
 	berkas string
-	kolom  []string
+	kolom  []string // kolom yang dibaca, dicari menurut nama header; urutan dan kolom lain bebas
 	cek    func(rec []string) error
 	// sisip mengembalikan baru=true bila baris benar-benar ditambahkan, false bila sudah ada.
 	sisip func(ctx context.Context, db DB, rec []string, hash string) (baru bool, err error)
 }
 
-var peranValid = map[string]bool{"mahasiswa": true, "dosen": true, "mitra": true, "koordinator": true}
-
-var urutan = []tabel{
-	{
-		berkas: "pengguna.csv",
-		kolom:  []string{"identitas", "nama", "peran"},
+// akun membuat tabel impor pengguna dengan peran tetap per berkas.
+func akun(berkas, kolomID, peran string) tabel {
+	return tabel{
+		berkas: berkas,
+		kolom:  []string{kolomID, "nama"},
 		cek: func(r []string) error {
-			if err := wajib(r, "identitas", "nama", "peran"); err != nil {
+			if err := wajib(r, kolomID, "nama"); err != nil {
 				return err
 			}
 			if utf8.RuneCountInString(r[0]) > 64 {
-				return errors.New("identitas lebih dari 64 karakter")
-			}
-			if !peranValid[r[2]] {
-				return fmt.Errorf("peran %q tidak dikenal", r[2])
+				return fmt.Errorf("%s lebih dari 64 karakter", kolomID)
 			}
 			return nil
 		},
 		sisip: func(ctx context.Context, db DB, r []string, hash string) (bool, error) {
 			return sisipBaru(ctx, db,
 				`INSERT INTO pengguna (identitas, nama, peran, password_hash, harus_ganti_password) VALUES ($1, $2, $3, $4, TRUE)
- 				 ON CONFLICT (identitas) DO NOTHING`, r[0], r[1], r[2], hash)
+				 ON CONFLICT (identitas) DO NOTHING`, r[0], r[1], peran, hash)
 		},
-	},
+	}
+}
+
+var urutan = []tabel{
+	akun("koordinator.csv", "identitas", "koordinator"),
+	akun("dosen.csv", "kode_dosen", "dosen"),
+	akun("mitra.csv", "kode_mitra", "mitra"),
+	akun("mahasiswa.csv", "nrp", "mahasiswa"),
 	{
 		berkas: "kelompok.csv",
 		kolom:  []string{"kode_kelompok", "nama"},
@@ -104,7 +112,7 @@ var urutan = []tabel{
 		},
 	},
 	{
-		berkas: "anggota.csv",
+		berkas: "anggota_kelompok.csv",
 		kolom:  []string{"nrp", "kode_kelompok"},
 		cek:    func(r []string) error { return wajib(r, "nrp", "kode_kelompok") },
 		sisip: func(ctx context.Context, db DB, r []string, _ string) (bool, error) {
@@ -114,7 +122,7 @@ var urutan = []tabel{
 				return false, err
 			}
 			if !ada {
-				return false, fmt.Errorf("nrp %s tidak ada di pengguna.csv", r[0])
+				return false, fmt.Errorf("nrp %s tidak ada di mahasiswa.csv", r[0])
 			}
 			if peran != "mahasiswa" {
 				return false, fmt.Errorf("%s berperan %s, bukan mahasiswa", r[0], peran)
@@ -138,7 +146,7 @@ var urutan = []tabel{
 	},
 }
 
-// Run mengimpor pengguna.csv, kelompok.csv, lalu anggota.csv dari fsys (urutan penting karena FK).
+// Run mengimpor berkas sesuai urutan dari fsys: akun, kelompok, lalu anggota (urutan penting karena FK).
 // Galat dikembalikan hanya untuk kegagalan fatal (berkas hilang, header salah, database mati);
 // baris rusak dicatat di Hasil.Galat.
 func Run(ctx context.Context, db DB, fsys fs.FS, passwordHash string) ([]Hasil, error) {
@@ -170,8 +178,9 @@ func impor(ctx context.Context, db DB, fsys fs.FS, t tabel, hash string) (Hasil,
 		return h, fmt.Errorf("header tidak terbaca: %w", err)
 	}
 	header[0] = strings.TrimPrefix(header[0], "\ufeff") // BOM dari Excel
-	if !samaKolom(header, t.kolom) {
-		return h, fmt.Errorf("header harus %v, ditemukan %v", t.kolom, header)
+	pos, err := posisiKolom(header, t.kolom)
+	if err != nil {
+		return h, err
 	}
 
 	for {
@@ -189,13 +198,15 @@ func impor(ctx context.Context, db DB, fsys fs.FS, t tabel, hash string) (Hasil,
 		}
 		baris, _ := r.FieldPos(0)
 
-		for i := range rec {
-			rec[i] = strings.TrimSpace(rec[i])
-		}
-		if len(rec) != len(t.kolom) {
-			h.Galat = append(h.Galat, Galat{baris, fmt.Sprintf("butuh %d kolom, ditemukan %d", len(t.kolom), len(rec))})
+		if len(rec) != len(header) {
+			h.Galat = append(h.Galat, Galat{baris, fmt.Sprintf("butuh %d kolom, ditemukan %d", len(header), len(rec))})
 			continue
 		}
+		nilai := make([]string, len(pos))
+		for i, p := range pos {
+			nilai[i] = strings.TrimSpace(rec[p])
+		}
+		rec = nilai
 		if err := t.cek(rec); err != nil {
 			h.Galat = append(h.Galat, Galat{baris, err.Error()})
 			continue
@@ -234,14 +245,19 @@ func wajib(rec []string, nama ...string) error {
 	return nil
 }
 
-func samaKolom(a, b []string) bool {
-	if len(a) != len(b) {
-		return false
+// posisiKolom mencari indeks tiap kolom yang dibutuhkan di header; kolom lain diabaikan.
+func posisiKolom(header, butuh []string) ([]int, error) {
+	idx := map[string]int{}
+	for i, h := range header {
+		idx[strings.TrimSpace(h)] = i
 	}
-	for i := range a {
-		if strings.TrimSpace(a[i]) != b[i] {
-			return false
+	pos := make([]int, len(butuh))
+	for i, k := range butuh {
+		p, ada := idx[k]
+		if !ada {
+			return nil, fmt.Errorf("header harus memuat %v, ditemukan %v", butuh, header)
 		}
+		pos[i] = p
 	}
-	return true
+	return pos, nil
 }
