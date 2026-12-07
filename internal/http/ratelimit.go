@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	maksGagalLogin = 5
-	jendelaLogin   = 15 * time.Minute
+	maksGagalLogin = 10
+	jendelaLogin   = 5 * time.Minute
 	maksEntriLogin = 10000
 )
 
@@ -24,8 +24,8 @@ func kunciLogin(r *http.Request, identitas string) string {
 	return identitas + "|" + ip
 }
 
-// PembatasLogin membatasi percobaan login gagal per identitas (E8): maksimal 5 kegagalan
-// dalam 15 menit, lalu diblokir sampai kegagalan tertua keluar dari jendela.
+// PembatasLogin membatasi percobaan login gagal per identitas (E8): maksimal 10 kegagalan
+// dalam 5 menit, lalu diblokir sampai kegagalan tertua keluar dari jendela.
 // shortcut: disimpan di memori satu proses; ganti ke Redis/DB bila server dijalankan multi-instans.
 // Semua metode aman dipanggil pada nilai nil (tanpa pembatasan).
 type PembatasLogin struct {
