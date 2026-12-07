@@ -44,9 +44,27 @@ type tugasListResponse struct {
 	Total      int                    `json:"total"`
 }
 
+// skorRequest memakai *int agar "nilai tidak dikirim" atau null bisa dibedakan dari nilai 0.
+type skorRequest struct {
+	KriteriaID int64 `json:"kriteria_id"`
+	Nilai      *int  `json:"nilai"`
+}
+
 type penilaianInputRequest struct {
-	Skor    []repository.SkorItem `json:"skor"`
-	Catatan *string               `json:"catatan"`
+	Skor    []skorRequest `json:"skor"`
+	Catatan *string       `json:"catatan"`
+}
+
+// keSkor mengubah masukan menjadi SkorItem; false bila ada skor tanpa nilai.
+func (req penilaianInputRequest) keSkor() ([]repository.SkorItem, bool) {
+	skor := make([]repository.SkorItem, 0, len(req.Skor))
+	for _, s := range req.Skor {
+		if s.Nilai == nil {
+			return nil, false
+		}
+		skor = append(skor, repository.SkorItem{KriteriaID: s.KriteriaID, Nilai: *s.Nilai})
+	}
+	return skor, true
 }
 
 // ListTugas, GET /api/v1/penilai/tugas.
@@ -109,8 +127,14 @@ func (h *PenilaianHandler) SimpanDraf(w http.ResponseWriter, r *http.Request) {
 		catatan = *req.Catatan
 	}
 
+	skor, ok := req.keSkor()
+	if !ok {
+		tulisErrorPenilaian(w, service.ErrSkorTidakValid)
+		return
+	}
+
 	aktor := IdentitasDariContext(r.Context())
-	detail, err := h.svc.SimpanDraf(r.Context(), id, aktor, catatan, req.Skor)
+	detail, err := h.svc.SimpanDraf(r.Context(), id, aktor, catatan, skor)
 	if err != nil {
 		tulisErrorPenilaian(w, err)
 		return
@@ -131,8 +155,14 @@ func (h *PenilaianHandler) KirimPenilaian(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	skor, ok := req.keSkor()
+	if !ok {
+		tulisErrorPenilaian(w, service.ErrSkorTidakValid)
+		return
+	}
+
 	aktor := IdentitasDariContext(r.Context())
-	detail, err := h.svc.KirimPenilaian(r.Context(), id, aktor, req.Catatan, req.Skor)
+	detail, err := h.svc.KirimPenilaian(r.Context(), id, aktor, req.Catatan, skor)
 	if err != nil {
 		tulisErrorPenilaian(w, err)
 		return
