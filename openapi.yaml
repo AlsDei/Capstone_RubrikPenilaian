@@ -851,7 +851,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     TooMany429:
-      description: 429 TERLALU_BANYAK_PERMINTAAN (Kamus Data Bersama; maksimal 5 kegagalan per 15 menit per identitas, E8)
+      description: 429 TERLALU_BANYAK_PERMINTAAN (Kamus Data Bersama; maksimal 10 kegagalan per 5 menit per identitas, E8)
       content:
         application/json:
           schema:

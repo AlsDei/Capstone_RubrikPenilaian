@@ -11,24 +11,24 @@ import (
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 )
 
-func TestPembatasLoginBlokirSetelahLimaGagalDanPulihSetelahJendela(t *testing.T) {
+func TestPembatasLoginBlokirSetelahBatasGagalDanPulihSetelahJendela(t *testing.T) {
 	p := NewPembatasLogin()
 	t0 := time.Now()
-	for i := 0; i < 4; i++ {
+	for i := 0; i < maksGagalLogin-1; i++ {
 		p.Gagal("A", t0)
 	}
 	if p.Diblokir("A", t0) != 0 {
-		t.Fatal("4 gagal tidak boleh diblokir")
+		t.Fatal("di bawah batas tidak boleh diblokir")
 	}
 	p.Gagal("A", t0)
 	if p.Diblokir("A", t0) <= 0 {
-		t.Fatal("5 gagal harus diblokir")
+		t.Fatal("mencapai batas harus diblokir")
 	}
 	if p.Diblokir("B", t0) != 0 {
 		t.Fatal("identitas lain tidak boleh ikut diblokir")
 	}
 	if p.Diblokir("A", t0.Add(jendelaLogin+time.Second)) != 0 {
-		t.Fatal("setelah 15 menit harus pulih")
+		t.Fatal("setelah jendela lewat harus pulih")
 	}
 	p.Gagal("C", t0)
 	p.Reset("C")
@@ -37,7 +37,7 @@ func TestPembatasLoginBlokirSetelahLimaGagalDanPulihSetelahJendela(t *testing.T)
 	}
 }
 
-func TestLoginHandlerMengembalikan429SetelahLimaKegagalan(t *testing.T) {
+func TestLoginHandlerMengembalikan429SetelahBatasKegagalan(t *testing.T) {
 	svc := &fakeAuthSvc{loginErr: service.ErrKredensialSalah}
 	h := NewAuthHandler(svc)
 	kirim := func() *httptest.ResponseRecorder {
@@ -45,7 +45,7 @@ func TestLoginHandlerMengembalikan429SetelahLimaKegagalan(t *testing.T) {
 		h.Login(rec, httptest.NewRequest("POST", "/api/v1/auth/login", strings.NewReader(`{"identitas":"KOOR01","password":"salah"}`)))
 		return rec
 	}
-	for i := 0; i < 5; i++ {
+	for i := 0; i < maksGagalLogin; i++ {
 		if rec := kirim(); rec.Code != http.StatusUnauthorized {
 			t.Fatalf("percobaan %d: status %d, want 401", i+1, rec.Code)
 		}
@@ -110,7 +110,7 @@ func TestLoginTerblokirDariSatuAlamatTidakMengunciAlamatLain(t *testing.T) {
 		h.Login(rec, req)
 		return rec.Code
 	}
-	for i := 0; i < 5; i++ {
+	for i := 0; i < maksGagalLogin; i++ {
 		kirim("6.6.6.6:1")
 	}
 	if c := kirim("6.6.6.6:2"); c != http.StatusTooManyRequests {
