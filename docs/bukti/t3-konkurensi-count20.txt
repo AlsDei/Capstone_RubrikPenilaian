@@ -1,0 +1,123 @@
+# go test konkurensi T3, count=20, 2026-12-11 20:08:26 +0700, go version go1.27.0 windows/amd64
+--- PASS: TestFinalisasiParalel20Goroutine (0.86s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.68s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.18s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.45s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 15 putaran, finalisasi lebih dulu: 185 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.60s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.67s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.66s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.15s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.54s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 9 putaran, finalisasi lebih dulu: 191 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.88s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.81s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.69s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.17s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.31s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 8 putaran, finalisasi lebih dulu: 192 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (3.60s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.55s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.64s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.17s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.33s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 15 putaran, finalisasi lebih dulu: 185 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (3.23s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.66s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.70s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.18s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (1.92s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 12 putaran, finalisasi lebih dulu: 188 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (5.20s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.70s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.65s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.15s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.51s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 10 putaran, finalisasi lebih dulu: 190 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.15s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.94s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.65s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.14s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.22s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 16 putaran, finalisasi lebih dulu: 184 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (3.98s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.67s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.68s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.15s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.34s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 16 putaran, finalisasi lebih dulu: 184 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.11s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.59s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.66s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.16s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.28s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 9 putaran, finalisasi lebih dulu: 191 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.04s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.63s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.64s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.14s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.45s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 15 putaran, finalisasi lebih dulu: 185 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.12s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.57s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.66s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.14s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.28s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 6 putaran, finalisasi lebih dulu: 194 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.56s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.65s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.66s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.16s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.42s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 16 putaran, finalisasi lebih dulu: 184 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.61s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.62s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.65s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.15s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.58s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 15 putaran, finalisasi lebih dulu: 185 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (3.98s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.57s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.65s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.14s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.29s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 8 putaran, finalisasi lebih dulu: 192 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.06s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.62s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.65s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.16s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.40s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 27 putaran, finalisasi lebih dulu: 173 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.87s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.64s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.70s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.17s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.38s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 4 putaran, finalisasi lebih dulu: 196 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.44s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.56s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.64s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.18s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (3.37s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 14 putaran, finalisasi lebih dulu: 186 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.90s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.69s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.67s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.16s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.68s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 15 putaran, finalisasi lebih dulu: 185 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.53s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.71s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.65s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.16s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.84s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 17 putaran, finalisasi lebih dulu: 183 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (5.07s)
+--- PASS: TestFinalisasiParalel20Goroutine (0.90s)
+--- PASS: TestKirimSaatFinalisasiBerjalan (0.66s)
+--- PASS: TestFinalisasiGalatSebelumCommit (0.17s)
+--- PASS: TestKirimParalel4Goroutine100Putaran (2.59s)
+    kirim_konkuren_test.go:171: kirim lebih dulu: 22 putaran, finalisasi lebih dulu: 178 putaran
+--- PASS: TestKirimLawanFinalisasi200Putaran (4.66s)
+PASS
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository	167.109s

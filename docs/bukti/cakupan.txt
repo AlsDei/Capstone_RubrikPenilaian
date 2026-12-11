@@ -1,0 +1,14 @@
+# go test -coverprofile=cover.out ./..., 2026-12-11 20:26:48 +0700, go version go1.27.0 windows/amd64
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/cmd/server	2.672s	coverage: 1.3% of statements
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/db/seed	1.292s	coverage: [no statements]
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/auth	1.896s	coverage: 50.0% of statements
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/config	1.292s	coverage: 100.0% of statements
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/demo	2.524s	coverage: 78.0% of statements
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/domain	1.340s	coverage: 100.0% of statements
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/http	2.753s	coverage: 90.1% of statements
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository	14.465s	coverage: 76.0% of statements
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/seed	1.333s	coverage: 88.0% of statements
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/service	2.596s	coverage: 79.0% of statements
+
+$ go tool cover -func (baris total)
+total:												(statements)			72.3%

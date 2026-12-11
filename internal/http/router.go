@@ -3,6 +3,7 @@ package http
 import (
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 	"net/http"
+	"strings"
 )
 
 // RegistrasiRute memungkinkan tiap handler mendaftarkan rutenya sendiri tanpa
@@ -25,5 +26,25 @@ func NewRouter(db Pinger, authSvc *service.AuthService, jwtSecret []byte, tambah
 		daftar(mux, jwtSecret)
 	}
 
-	return mux
+	return tolakByteNUL(mux)
+}
+
+// tolakByteNUL menjawab 400 bila jalur atau query memuat byte NUL: PostgreSQL menolaknya
+// pada teks, dan tanpa pemeriksaan ini hasilnya galat server 500.
+func tolakByteNUL(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.ContainsRune(r.URL.Path, 0) {
+			tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "permintaan memuat karakter tidak valid")
+			return
+		}
+		for _, nilai := range r.URL.Query() {
+			for _, v := range nilai {
+				if strings.ContainsRune(v, 0) {
+					tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "permintaan memuat karakter tidak valid")
+					return
+				}
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
 }

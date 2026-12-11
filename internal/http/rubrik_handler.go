@@ -1,6 +1,7 @@
 package http
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -74,8 +75,17 @@ func bacaBodyJSON(w http.ResponseWriter, r *http.Request, tujuan any) bool {
 
 // bacaBodyOpsi seperti bacaBodyJSON; bolehKosong menerima body kosong (tujuan dibiarkan nol).
 func bacaBodyOpsi(w http.ResponseWriter, r *http.Request, tujuan any, bolehKosong bool) bool {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
-	dec := json.NewDecoder(r.Body)
+	mentah, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+	if err != nil {
+		tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "body tidak dapat dibaca")
+		return false
+	}
+	// shortcut: pencocokan teks, jadi "\u0000" (garis miring literal) ikut ditolak; cukup untuk 400 yang aman.
+	if bytes.Contains(mentah, []byte(`\u0000`)) {
+		tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "body memuat karakter tidak valid")
+		return false
+	}
+	dec := json.NewDecoder(bytes.NewReader(mentah))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(tujuan); err != nil && !(bolehKosong && errors.Is(err, io.EOF)) {
 		tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "body tidak dapat dibaca")
