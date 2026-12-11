@@ -1,0 +1,23 @@
+# go test penugasan bersamaan (T3), count=20, 2026-12-11 20:11:27 +0700, go version go1.27.0 windows/amd64
+--- PASS: TestPenugasanTambahBersamaan (0.30s)
+--- PASS: TestPenugasanTambahBersamaan (0.29s)
+--- PASS: TestPenugasanTambahBersamaan (0.29s)
+--- PASS: TestPenugasanTambahBersamaan (0.36s)
+--- PASS: TestPenugasanTambahBersamaan (0.32s)
+--- PASS: TestPenugasanTambahBersamaan (0.38s)
+--- PASS: TestPenugasanTambahBersamaan (0.27s)
+--- PASS: TestPenugasanTambahBersamaan (0.28s)
+--- PASS: TestPenugasanTambahBersamaan (0.34s)
+--- PASS: TestPenugasanTambahBersamaan (0.29s)
+--- PASS: TestPenugasanTambahBersamaan (0.26s)
+--- PASS: TestPenugasanTambahBersamaan (0.30s)
+--- PASS: TestPenugasanTambahBersamaan (0.28s)
+--- PASS: TestPenugasanTambahBersamaan (0.32s)
+--- PASS: TestPenugasanTambahBersamaan (0.32s)
+--- PASS: TestPenugasanTambahBersamaan (0.38s)
+--- PASS: TestPenugasanTambahBersamaan (0.38s)
+--- PASS: TestPenugasanTambahBersamaan (0.43s)
+--- PASS: TestPenugasanTambahBersamaan (0.38s)
+--- PASS: TestPenugasanTambahBersamaan (0.30s)
+PASS
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository	6.722s

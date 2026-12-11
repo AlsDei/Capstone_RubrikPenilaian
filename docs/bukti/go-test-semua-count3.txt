@@ -1,0 +1,16 @@
+# go vet dan gofmt, lalu go test -count=3 ./..., 2026-12-11 20:32:10 +0700, go version go1.27.0 windows/amd64
+$ gofmt -l .
+$ go vet ./...
+bersih
+
+$ go test -count=3 ./...
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/cmd/server	2.000s
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/db/seed	0.950s
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/auth	1.535s
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/config	0.952s
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/demo	4.374s
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/domain	0.965s
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/http	5.475s
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/repository	37.772s
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/seed	0.964s
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/service	2.598s

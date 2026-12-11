@@ -120,6 +120,7 @@ func TestInjeksiSQLFilterKelompokDanKomponen(t *testing.T) {
 		`%`,
 		`_`,
 		`\`,
+		"x\x00y",
 	}
 	daftar := []string{"/api/v1/hasil", "/api/v1/penugasan", "/api/v1/audit"}
 	for _, jalur := range daftar {
