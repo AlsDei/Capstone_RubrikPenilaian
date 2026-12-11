@@ -79,5 +79,5 @@ Tes baru diperiksa dengan mutasi: tes AC-9 gagal bila nama aksi audit diubah, te
 Karakter NUL (`%00`) pada `kode_kelompok` atau `komponen`, di query string maupun jalur, sebelumnya membuat server
 membalas 500 karena PostgreSQL menolak byte NUL pada teks. Bukan injeksi (tidak ada data bocor atau berubah),
 tetapi masukan jahat sebaiknya 4xx. Perbaikan terpisah: `tolakByteNUL` di `internal/http/router.go` menjawab 400
-`PERMINTAAN_RUSAK`, dan payload NUL kini ada di tes injeksi. Byte NUL di dalam badan JSON (mis. `catatan`) belum
-diperiksa.
+`PERMINTAAN_RUSAK`, dan payload NUL kini ada di tes injeksi. Escape `\u0000` di badan JSON (mis. `catatan`, `penilai`)
+juga ditolak 400 di `bacaBodyOpsi` (`internal/http/rubrik_handler.go`); sebelumnya 500.

@@ -186,3 +186,17 @@ func TestInjeksiSQLFilterKelompokDanKomponen(t *testing.T) {
 		t.Errorf("data uji berubah setelah injeksi: penugasan = %d (err %v), want 2", penugasanUji, err)
 	}
 }
+
+// Escape \u0000 di badan JSON menghasilkan byte NUL pada teks dan ditolak PostgreSQL; harus 400, bukan 500.
+func TestBodyJSONDenganNULDitolak(t *testing.T) {
+	l := siapkanMatriks(t)
+	for _, tc := range []struct{ nama, metode, jalur, token, body string }{
+		{"catatan penilaian", "PUT", fmt.Sprintf("/api/v1/penugasan/%d/penilaian", l.penugasanDosen1), l.token["dosen"], `{"catatan":"a\u0000b","skor":[]}`},
+		{"penilai penugasan", "POST", "/api/v1/penugasan", l.token["koordinator"], `{"penilai":"x\u0000y","kode_kelompok":"` + l.kelompokA + `","komponen":"user-requirement"}`},
+		{"alasan buka kembali", "POST", "/api/v1/hasil/" + l.kelompokA + "/user-requirement/buka-kembali", l.token["koordinator"], `{"alasan":"alasan\u0000panjang"}`},
+	} {
+		if got := l.panggilDenganBody(t, tc.metode, tc.jalur, tc.token, tc.body); got != http.StatusBadRequest {
+			t.Errorf("%s: %d, want 400", tc.nama, got)
+		}
+	}
+}
