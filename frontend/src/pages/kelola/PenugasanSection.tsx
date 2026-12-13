@@ -128,7 +128,7 @@ export default function PenugasanSection() {
         <section aria-labelledby="judul-penugasan" className="mb-8">
             <h2 id="judul-penugasan" className="mb-3 text-lg font-semibold">Penugasan Penilai</h2>
 
-            <form onSubmit={tambah} noValidate aria-label="Tambah penugasan" className="mb-4 rounded border bg-white p-4">
+            <form onSubmit={tambah} noValidate aria-label="Tambah penugasan" className="mb-4 rounded-lg border bg-white shadow-kartu p-4">
                 <div className="grid gap-3 sm:grid-cols-3">
                     <div>
                         <label htmlFor="penugasan-penilai" className="block text-sm font-medium">Penilai (identitas)</label>
@@ -163,18 +163,18 @@ export default function PenugasanSection() {
                         )}
                     </div>
                 </div>
-                {galatForm && <p role="alert" className="mt-3 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900">{galatForm}</p>}
-                <button type="submit" disabled={mengirim} className="mt-3 rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">
+                {galatForm && <p role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-900">{galatForm}</p>}
+                <button type="submit" disabled={mengirim} className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-white disabled:opacity-50">
                     {mengirim ? 'Menyimpan…' : 'Tambah penugasan'}
                 </button>
             </form>
 
-            {sukses && <p role="status" className="mb-3 rounded border border-green-300 bg-green-50 p-2 text-sm text-green-900">{sukses}</p>}
+            {sukses && <p role="status" className="mb-3 rounded-lg border border-green-300 bg-green-50 p-2 text-sm text-green-900">{sukses}</p>}
             {galatHapus && (
-                <div role="alert" className="mb-3 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900">
+                <div role="alert" className="mb-3 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-900">
                     {galatHapus.pesan}
                     {galatHapus.kode === 'SEDANG_DIPROSES' && (
-                        <button onClick={() => hapus(galatHapus.id)} className="ml-3 rounded border border-red-400 px-2 py-1">Coba lagi</button>
+                        <button onClick={() => hapus(galatHapus.id)} className="ml-3 rounded-lg border border-red-400 px-2 py-1">Coba lagi</button>
                     )}
                 </div>
             )}
@@ -183,10 +183,10 @@ export default function PenugasanSection() {
             {!data ? (
                 memuat ? <Memuat /> : error ? <Galat error={error} onRetry={reload} /> : null
             ) : data.data.length === 0 ? (
-                <p className="rounded border bg-white p-6 text-center text-gray-700">Belum ada penugasan</p>
+                <p className="rounded-lg border bg-white shadow-kartu p-6 text-center text-gray-700">Belum ada penugasan</p>
             ) : (
                 <>
-                    <div className="overflow-x-auto rounded border bg-white">
+                    <div className="overflow-x-auto rounded-lg border bg-white shadow-kartu">
                         <table className="w-full text-left text-sm">
                             <thead className="border-b bg-gray-100">
                                 <tr>
@@ -212,17 +212,17 @@ export default function PenugasanSection() {
                                                     <button
                                                         onClick={() => hapus(p.id)} disabled={menghapusId === p.id}
                                                         aria-label={`Ya, cabut penugasan ${p.penilai} pada ${p.kode_kelompok}`}
-                                                        className="rounded bg-red-700 px-2 py-1 text-white disabled:opacity-50"
+                                                        className="rounded-lg bg-red-700 px-2 py-1 text-white disabled:opacity-50"
                                                     >
                                                         {menghapusId === p.id ? 'Mencabut…' : 'Ya, cabut'}
                                                     </button>
-                                                    <button onClick={() => setKonfirmasiId(null)} disabled={menghapusId === p.id} className="rounded border px-2 py-1">Batal</button>
+                                                    <button onClick={() => setKonfirmasiId(null)} disabled={menghapusId === p.id} className="rounded-lg border px-2 py-1">Batal</button>
                                                 </span>
                                             ) : (
                                                 <button
                                                     onClick={() => { setGalatHapus(null); setKonfirmasiId(p.id) }}
                                                     aria-label={`Cabut penugasan ${p.penilai} pada ${p.kode_kelompok}`}
-                                                    className="rounded border border-red-400 px-2 py-1 text-red-800"
+                                                    className="rounded-lg border border-red-400 px-2 py-1 text-red-800"
                                                 >
                                                     Cabut
                                                 </button>
@@ -234,9 +234,9 @@ export default function PenugasanSection() {
                         </table>
                     </div>
                     <nav aria-label="Paginasi penugasan" className="mt-4 flex items-center gap-3 text-sm">
-                        <button disabled={halaman <= 1} onClick={() => pindahHalaman(halaman - 1)} className="rounded border px-3 py-1 disabled:opacity-50">Sebelumnya</button>
+                        <button disabled={halaman <= 1} onClick={() => pindahHalaman(halaman - 1)} className="rounded-lg border px-3 py-1 disabled:opacity-50">Sebelumnya</button>
                         <span>Halaman {data.halaman} dari {totalHalaman}</span>
-                        <button disabled={halaman >= totalHalaman} onClick={() => pindahHalaman(halaman + 1)} className="rounded border px-3 py-1 disabled:opacity-50">Berikutnya</button>
+                        <button disabled={halaman >= totalHalaman} onClick={() => pindahHalaman(halaman + 1)} className="rounded-lg border px-3 py-1 disabled:opacity-50">Berikutnya</button>
                     </nav>
                 </>
             )}

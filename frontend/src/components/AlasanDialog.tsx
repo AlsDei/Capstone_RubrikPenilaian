@@ -63,7 +63,7 @@ export default function AlasanDialog({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="alasan-dialog-title"
-                className="w-full max-w-lg rounded bg-white p-5 shadow-xl"
+                className="w-full max-w-lg rounded-lg bg-white p-5 shadow-xl"
                 onKeyDown={(event) => {
                     if (event.key === 'Escape') {
                         event.preventDefault()
@@ -74,7 +74,7 @@ export default function AlasanDialog({
                 <h2 id="alasan-dialog-title" className="text-lg font-semibold">Buka kembali komponen</h2>
                 <p className="mt-1 text-sm text-gray-700">Masukkan alasan 10–500 karakter.</p>
                 {pesanGalat && (
-                    <p role="alert" className="mt-3 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900">
+                    <p role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-900">
                         {pesanGalat}
                     </p>
                 )}
@@ -91,7 +91,7 @@ export default function AlasanDialog({
                             rows={4}
                             aria-invalid={!!errors.alasan}
                             aria-describedby={errors.alasan ? 'alasan-error' : undefined}
-                            className="mt-1 w-full rounded border px-3 py-2"
+                            className="mt-1 w-full rounded-lg border px-3 py-2"
                         />
                         {errors.alasan && (
                             <p id="alasan-error" role="alert" className="mt-1 text-sm text-red-700">
@@ -101,14 +101,14 @@ export default function AlasanDialog({
                     </div>
                     <div className="flex justify-end gap-2">
                         {onRetry && (
-                            <button type="button" disabled={sedang} onClick={onRetry} className="rounded border px-3 py-2 disabled:opacity-50">
+                            <button type="button" disabled={sedang} onClick={onRetry} className="rounded-lg border px-3 py-2 disabled:opacity-50">
                                 Coba lagi
                             </button>
                         )}
-                        <button type="button" disabled={sedang} onClick={onClose} className="rounded border px-3 py-2 disabled:opacity-50">
+                        <button type="button" disabled={sedang} onClick={onClose} className="rounded-lg border px-3 py-2 disabled:opacity-50">
                             Batal
                         </button>
-                        <button type="submit" disabled={sedang} className="rounded bg-blue-700 px-3 py-2 text-white disabled:opacity-50">
+                        <button type="submit" disabled={sedang} className="rounded-lg bg-blue-700 px-3 py-2 text-white disabled:opacity-50">
                             {sedang ? 'Memproses…' : 'Buka kembali'}
                         </button>
                     </div>

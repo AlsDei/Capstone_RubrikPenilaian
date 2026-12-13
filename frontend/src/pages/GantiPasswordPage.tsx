@@ -57,30 +57,32 @@ export default function GantiPasswordPage() {
     }
 
     return (
-        <main className="mx-auto mt-16 max-w-sm p-4">
+        <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-gray-50 p-4">
+        <div className="w-full max-w-sm rounded-2xl border bg-white p-8 shadow-kartu">
             <h1 className="mb-2 text-2xl font-semibold">Ganti kata sandi</h1>
             <p className="mb-6 text-sm text-gray-700">Kamu wajib mengganti kata sandi awal sebelum memakai aplikasi.</p>
             <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
                 <div>
                     <label htmlFor="password_baru" className="block text-sm font-medium">Kata sandi baru</label>
                     <input id="password_baru" type="password" autoComplete="new-password"
-                        aria-invalid={!!errors.password_baru} className="mt-1 w-full rounded border px-3 py-2"
+                        aria-invalid={!!errors.password_baru} className="mt-1 w-full rounded-lg border px-3 py-2.5"
                         {...register('password_baru')} />
                     {errors.password_baru && <p role="alert" className="mt-1 text-sm text-red-700">{errors.password_baru.message}</p>}
                 </div>
                 <div>
                     <label htmlFor="konfirmasi" className="block text-sm font-medium">Ulangi kata sandi baru</label>
                     <input id="konfirmasi" type="password" autoComplete="new-password"
-                        aria-invalid={!!errors.konfirmasi} className="mt-1 w-full rounded border px-3 py-2"
+                        aria-invalid={!!errors.konfirmasi} className="mt-1 w-full rounded-lg border px-3 py-2.5"
                         {...register('konfirmasi')} />
                     {errors.konfirmasi && <p role="alert" className="mt-1 text-sm text-red-700">{errors.konfirmasi.message}</p>}
                 </div>
-                {galat && <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">{galat}</p>}
+                {galat && <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-800">{galat}</p>}
                 <button type="submit" disabled={isSubmitting}
-                    className="w-full rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">
+                    className="w-full rounded-lg bg-blue-700 px-4 py-2.5 font-medium text-white disabled:opacity-50">
                     {isSubmitting ? 'Memproses…' : 'Simpan'}
                 </button>
             </form>
+        </div>
         </main>
     )
 }

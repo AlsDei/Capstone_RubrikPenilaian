@@ -27,9 +27,9 @@ export default function TugasPage() {
             <h1 className="mb-4 text-xl font-semibold">Daftar Tugas Penilaian</h1>
             {error && <Galat error={error} onRetry={reload} />}
             {data.data.length === 0 ? (
-                <p className="rounded border bg-white p-6 text-center text-gray-700">Belum ada tugas penilaian untukmu.</p>
+                <p className="rounded-lg border bg-white shadow-kartu p-6 text-center text-gray-700">Belum ada tugas penilaian untukmu.</p>
             ) : (
-                <div className="overflow-x-auto rounded border bg-white">
+                <div className="overflow-x-auto rounded-lg border bg-white shadow-kartu">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b bg-gray-100">
                             <tr>
@@ -61,9 +61,9 @@ export default function TugasPage() {
                 </div>
             )}
             <nav aria-label="Paginasi" className="mt-4 flex items-center gap-3 text-sm">
-                <button disabled={halaman <= 1} onClick={() => pindah(halaman - 1)} className="rounded border px-3 py-1 disabled:opacity-50">Sebelumnya</button>
+                <button disabled={halaman <= 1} onClick={() => pindah(halaman - 1)} className="rounded-lg border px-3 py-1 disabled:opacity-50">Sebelumnya</button>
                 <span>Halaman {data.halaman} dari {totalHalaman}</span>
-                <button disabled={halaman >= totalHalaman} onClick={() => pindah(halaman + 1)} className="rounded border px-3 py-1 disabled:opacity-50">Berikutnya</button>
+                <button disabled={halaman >= totalHalaman} onClick={() => pindah(halaman + 1)} className="rounded-lg border px-3 py-1 disabled:opacity-50">Berikutnya</button>
             </nav>
         </section>
     )

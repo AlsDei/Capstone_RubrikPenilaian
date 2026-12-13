@@ -76,9 +76,9 @@ function Editor({ awal, rubrik, onTersimpan }: { awal: KomponenItem[]; rubrik: R
     }
 
     return (
-        <form onSubmit={simpan} noValidate aria-label="Daftar komponen" className="rounded border bg-white p-4">
+        <form onSubmit={simpan} noValidate aria-label="Daftar komponen" className="rounded-lg border bg-white shadow-kartu p-4">
             {baris.map((r, i) => (
-                <div key={i} className="mb-2 grid gap-2 rounded border p-2 sm:grid-cols-[1fr_2fr_2fr_1fr_auto]">
+                <div key={i} className="mb-2 grid gap-2 rounded-lg border p-2 sm:grid-cols-[1fr_2fr_2fr_1fr_auto]">
                     <div>
                         <input aria-label={`Kode komponen ${i + 1}`} value={r.kode} onChange={(e) => ubah(i, 'kode', e.target.value)} className={inputCls} {...a11y(`komponen[${i}].kode`)} />
                         {pesan(`komponen[${i}].kode`)}
@@ -98,16 +98,16 @@ function Editor({ awal, rubrik, onTersimpan }: { awal: KomponenItem[]; rubrik: R
                         <input aria-label={`Bobot komponen ${i + 1}`} inputMode="numeric" value={r.bobot} onChange={(e) => ubah(i, 'bobot', e.target.value)} className={inputCls} {...a11y(`komponen[${i}].bobot_komponen`)} />
                         {pesan(`komponen[${i}].bobot_komponen`)}
                     </div>
-                    <button type="button" aria-label={`Hapus komponen ${i + 1}`} onClick={() => setBaris((s) => s.filter((_, j) => j !== i))} className="rounded border px-2 py-1 text-sm">Hapus</button>
+                    <button type="button" aria-label={`Hapus komponen ${i + 1}`} onClick={() => setBaris((s) => s.filter((_, j) => j !== i))} className="rounded-lg border px-2 py-1 text-sm">Hapus</button>
                 </div>
             ))}
             <p className="text-sm">Jumlah bobot: {total} (harus 100)</p>
             {err.komponen && <p role="alert" className="mt-1 text-sm text-red-700">{err.komponen}</p>}
-            {galat && <p role="alert" className="mt-2 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900">{galat}</p>}
-            {sukses && <p role="status" className="mt-2 rounded border border-green-300 bg-green-50 p-2 text-sm text-green-900">{sukses}</p>}
+            {galat && <p role="alert" className="mt-2 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-900">{galat}</p>}
+            {sukses && <p role="status" className="mt-2 rounded-lg border border-green-300 bg-green-50 p-2 text-sm text-green-900">{sukses}</p>}
             <div className="mt-3 flex gap-2">
-                <button type="button" onClick={() => setBaris((s) => [...s, { kode: '', nama: '', rubrik_id: '', bobot: '' }])} className="rounded border px-3 py-1 text-sm">Tambah komponen</button>
-                <button type="submit" disabled={mengirim} className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">{mengirim ? 'Menyimpan…' : 'Simpan komponen'}</button>
+                <button type="button" onClick={() => setBaris((s) => [...s, { kode: '', nama: '', rubrik_id: '', bobot: '' }])} className="rounded-lg border px-3 py-1 text-sm">Tambah komponen</button>
+                <button type="submit" disabled={mengirim} className="rounded-lg bg-blue-700 px-4 py-2 text-white disabled:opacity-50">{mengirim ? 'Menyimpan…' : 'Simpan komponen'}</button>
             </div>
         </form>
     )

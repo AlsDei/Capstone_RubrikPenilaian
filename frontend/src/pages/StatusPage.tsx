@@ -67,7 +67,7 @@ export default function StatusPage() {
                         id="filter-kelompok"
                         value={kodeKelompok}
                         onChange={(event) => ubahFilter('kode_kelompok', event.target.value)}
-                        className="mt-1 w-full rounded border px-3 py-2"
+                        className="mt-1 w-full rounded-lg border px-3 py-2"
                     />
                 </div>
                 <div>
@@ -76,7 +76,7 @@ export default function StatusPage() {
                         id="filter-komponen"
                         value={komponenTerpilih}
                         onChange={(event) => ubahFilter('komponen', event.target.value)}
-                        className="mt-1 w-full rounded border px-3 py-2"
+                        className="mt-1 w-full rounded-lg border px-3 py-2"
                     >
                         <option value="">Semua komponen</option>
                         {daftarKomponen?.data.map((komponen) => (
@@ -95,10 +95,10 @@ export default function StatusPage() {
             {!data ? (
                 memuat ? <Memuat /> : error ? <Galat error={error} onRetry={reload} /> : null
             ) : data.data.length === 0 ? (
-                <p className="rounded border bg-white p-6 text-center text-gray-700">Tidak ada data yang cocok</p>
+                <p className="rounded-lg border bg-white shadow-kartu p-6 text-center text-gray-700">Tidak ada data yang cocok</p>
             ) : (
                 <>
-                    <div className="overflow-x-auto rounded border bg-white">
+                    <div className="overflow-x-auto rounded-lg border bg-white shadow-kartu">
                         <table className="w-full text-left text-sm">
                             <thead className="border-b bg-gray-100">
                                 <tr>
@@ -123,7 +123,7 @@ export default function StatusPage() {
                                             <td className="p-2">{hasil.nilai_gabungan ?? '—'}</td>
                                             <td className="p-2">
                                                 {hasil.perlu_kalibrasi
-                                                    ? <span className="rounded bg-amber-100 px-2 py-1 text-amber-900">Perlu</span>
+                                                    ? <span className="rounded-lg bg-amber-100 px-2 py-1 text-amber-900">Perlu</span>
                                                     : '—'}
                                             </td>
                                             <td className="p-2">{hasil.jumlah_dikirim ?? 0}/{hasil.jumlah_penugasan ?? 0}</td>
@@ -141,7 +141,7 @@ export default function StatusPage() {
                         <button
                             disabled={halaman <= 1}
                             onClick={() => pindahHalaman(halaman - 1)}
-                            className="rounded border px-3 py-1 disabled:opacity-50"
+                            className="rounded-lg border px-3 py-1 disabled:opacity-50"
                         >
                             Sebelumnya
                         </button>
@@ -149,7 +149,7 @@ export default function StatusPage() {
                         <button
                             disabled={halaman >= totalHalaman}
                             onClick={() => pindahHalaman(halaman + 1)}
-                            className="rounded border px-3 py-1 disabled:opacity-50"
+                            className="rounded-lg border px-3 py-1 disabled:opacity-50"
                         >
                             Berikutnya
                         </button>
@@ -254,11 +254,11 @@ function PanelDetail({
             <div className="mb-3 flex flex-wrap items-center gap-3">
                 <StatusBadge status={data.status} />
                 {data.perlu_kalibrasi && (
-                    <span className="rounded bg-amber-100 px-2 py-1 text-sm text-amber-900">Perlu kalibrasi</span>
+                    <span className="rounded-lg bg-amber-100 px-2 py-1 text-sm text-amber-900">Perlu kalibrasi</span>
                 )}
             </div>
 
-            <div className="overflow-x-auto rounded border bg-white">
+            <div className="overflow-x-auto rounded-lg border bg-white shadow-kartu">
                 <table className="w-full text-left text-sm">
                     <caption className="sr-only">Skor setiap kriteria dari masing-masing penilai</caption>
                     <thead className="border-b bg-gray-100">
@@ -288,7 +288,7 @@ function PanelDetail({
                                 <td className="p-2">{kriteria.selisih ?? '—'}</td>
                                 <td className="p-2">
                                     {kriteria.perlu_kalibrasi
-                                        ? <span className="rounded bg-amber-100 px-2 py-1 text-xs text-amber-900">Perlu kalibrasi</span>
+                                        ? <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs text-amber-900">Perlu kalibrasi</span>
                                         : '—'}
                                 </td>
                             </tr>
@@ -318,16 +318,16 @@ function PanelDetail({
                 ))}
             </ul>
 
-            {pesanSukses && <p role="status" className="mb-3 rounded border border-green-300 bg-green-50 p-2 text-sm text-green-900">{pesanSukses}</p>}
+            {pesanSukses && <p role="status" className="mb-3 rounded-lg border border-green-300 bg-green-50 p-2 text-sm text-green-900">{pesanSukses}</p>}
             {pesanGalat && !dialogTerbuka && (
-                <div role="alert" className="mb-3 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900">
+                <div role="alert" className="mb-3 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-900">
                     <p>{pesanGalat}</p>
                     {aksiUntukDiulang && (
                         <button
                             type="button"
                             disabled={sedang}
                             onClick={() => void jalankan(aksiUntukDiulang.aksi, aksiUntukDiulang.body)}
-                            className="mt-2 rounded border border-red-400 px-3 py-1 disabled:opacity-50"
+                            className="mt-2 rounded-lg border border-red-400 px-3 py-1 disabled:opacity-50"
                         >
                             Coba lagi
                         </button>
@@ -341,7 +341,7 @@ function PanelDetail({
                         type="button"
                         disabled={sedang}
                         onClick={() => void jalankan('finalisasi')}
-                        className="rounded bg-blue-700 px-3 py-2 text-white disabled:opacity-50"
+                        className="rounded-lg bg-blue-700 px-3 py-2 text-white disabled:opacity-50"
                     >
                         Finalisasi
                     </button>
@@ -354,7 +354,7 @@ function PanelDetail({
                         type="button"
                         disabled={sedang}
                         onClick={() => setDialogTerbuka(true)}
-                        className="rounded border px-3 py-2 disabled:opacity-50"
+                        className="rounded-lg border px-3 py-2 disabled:opacity-50"
                     >
                         Buka kembali
                     </button>
@@ -366,14 +366,14 @@ function PanelDetail({
                                 void jalankan('rilis')
                             }
                         }}
-                        className="rounded bg-green-700 px-3 py-2 text-white disabled:opacity-50"
+                        className="rounded-lg bg-green-700 px-3 py-2 text-white disabled:opacity-50"
                     >
                         Rilis
                     </button>
                     <p className="basis-full text-sm text-gray-600">Nilai yang dirilis tidak dapat dibuka kembali.</p>
                 </div>
             ) : (
-                <p className="rounded border bg-gray-100 p-3 text-sm text-gray-700">Sudah dirilis, tidak dapat diubah.</p>
+                <p className="rounded-lg border bg-gray-100 p-3 text-sm text-gray-700">Sudah dirilis, tidak dapat diubah.</p>
             )}
             <AlasanDialog
                 terbuka={dialogTerbuka}

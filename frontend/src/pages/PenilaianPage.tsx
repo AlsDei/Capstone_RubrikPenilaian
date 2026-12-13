@@ -126,12 +126,12 @@ function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugas
                 Kelompok {data.kode_kelompok} · Komponen {data.komponen} · Penilaianku: {data.status} · Komponen: {data.status_komponen} · Nilai totalku: {data.nilai_total ?? '—'}
             </p>
             {terkunci && (
-                <p role="status" className="mb-4 rounded border border-amber-300 bg-amber-50 p-2 text-sm">
+                <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm">
                     Komponen sudah final, nilai tidak dapat diubah.
                 </p>
             )}
             <form noValidate className="space-y-4">
-                <div className="overflow-x-auto rounded border bg-white">
+                <div className="overflow-x-auto rounded-lg border bg-white shadow-kartu">
                     <table className="w-full text-left text-sm">
                         <caption className="sr-only">Skor setiap kriteria</caption>
                         <thead className="border-b bg-gray-100">
@@ -153,7 +153,7 @@ function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugas
                                         <input
                                             id={`nilai-${k.id}`} inputMode="numeric" disabled={terkunci}
                                             aria-invalid={!!errors.nilai?.[i]} aria-describedby={`err-${k.id}`}
-                                            className="w-28 rounded border px-3 py-2 disabled:bg-gray-100"
+                                            className="w-28 rounded-lg border px-3 py-2 disabled:bg-gray-100"
                                             {...registerDenganDraf(`nilai.${i}`)}
                                         />
                                         <p id={`err-${k.id}`} role="alert" className="mt-1 text-sm text-red-700">{errors.nilai?.[i]?.message}</p>
@@ -166,19 +166,19 @@ function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugas
                 <div>
                     <label htmlFor="catatan" className="block font-medium">Catatan (opsional)</label>
                     <textarea id="catatan" rows={4} disabled={terkunci}
-                        className="mt-1 w-full rounded border px-3 py-2 disabled:bg-gray-100" {...registerDenganDraf('catatan')} />
+                        className="mt-1 w-full rounded-lg border px-3 py-2 disabled:bg-gray-100" {...registerDenganDraf('catatan')} />
                     {errors.catatan && <p role="alert" className="text-sm text-red-700">{errors.catatan.message}</p>}
                 </div>
-                {galat && <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">{galat}</p>}
-                {info && <p role="status" className="rounded border border-green-300 bg-green-50 p-2 text-sm text-green-800">{info}</p>}
+                {galat && <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-800">{galat}</p>}
+                {info && <p role="status" className="rounded-lg border border-green-300 bg-green-50 p-2 text-sm text-green-800">{info}</p>}
                 {!terkunci && (
                     <div className="flex flex-wrap gap-3">
                         <button type="button" disabled={isSubmitting}
                             onClick={handleSubmit((v) => proses('draf', v))}
-                            className="rounded border px-4 py-2 disabled:opacity-50">Simpan draf</button>
+                            className="rounded-lg border px-4 py-2 disabled:opacity-50">Simpan draf</button>
                         <button type="button" disabled={isSubmitting}
                             onClick={handleSubmit((v) => proses('kirim', v))}
-                            className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">Kirim</button>
+                            className="rounded-lg bg-blue-700 px-4 py-2 text-white disabled:opacity-50">Kirim</button>
                     </div>
                 )}
             </form>
