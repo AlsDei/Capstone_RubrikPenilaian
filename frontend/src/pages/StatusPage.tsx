@@ -33,6 +33,7 @@ export default function StatusPage() {
     const { data: daftarKomponen, error: errorKomponen } =
         useFetch<Paginated<KomponenItem>>('/komponen?halaman=1&per_halaman=100')
     const kelompokDetail = params.get('kelompok')
+    const komponenDetail = params.get('detail_komponen')
 
     function ubahFilter(nama: 'kode_kelompok' | 'komponen', nilai: string) {
         setParams((sebelumnya) => {
@@ -40,6 +41,7 @@ export default function StatusPage() {
             if (nilai) berikutnya.set(nama, nilai)
             else berikutnya.delete(nama)
             berikutnya.delete('kelompok')
+            berikutnya.delete('detail_komponen')
             berikutnya.set('halaman', '1')
             return berikutnya
         })
@@ -113,7 +115,7 @@ export default function StatusPage() {
                                 {data.data.map((hasil) => {
                                     const queryDetail = new URLSearchParams(params)
                                     queryDetail.set('kelompok', hasil.kode_kelompok)
-                                    queryDetail.set('komponen', hasil.komponen)
+                                    queryDetail.set('detail_komponen', hasil.komponen)
                                     return (
                                         <tr key={`${hasil.kode_kelompok}:${hasil.komponen}`} className="border-b last:border-0">
                                             <td className="whitespace-nowrap p-2">{hasil.nama_kelompok ?? hasil.kode_kelompok}</td>
@@ -155,11 +157,11 @@ export default function StatusPage() {
                 </>
             )}
 
-            {kelompokDetail && komponenTerpilih && (
+            {kelompokDetail && komponenDetail && (
                 <PanelDetail
-                    key={`${kelompokDetail}:${komponenTerpilih}`}
+                    key={`${kelompokDetail}:${komponenDetail}`}
                     kodeKelompok={kelompokDetail}
-                    komponen={komponenTerpilih}
+                    komponen={komponenDetail}
                     reloadDaftar={reload}
                 />
             )}

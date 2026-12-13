@@ -63,7 +63,7 @@ function Editor({ awal, rubrik, onTersimpan }: { awal: KomponenItem[]; rubrik: R
                 setErr(d)
                 if (Object.keys(d).length === 0) setGalat(g.message)
             } else if (g.status === 409 && g.kode === 'KOMPONEN_TERPAKAI') {
-                setGalat('Ada komponen yang sudah dipakai penugasan atau penilaian sehingga tidak bisa dihapus atau diganti rubriknya.')
+                setGalat('Ada komponen yang sudah dipakai penugasan atau penilaian sehingga tidak bisa dihapus, diganti rubriknya, atau diubah bobotnya.')
             } else if (g.status === 404) {
                 setGalat('Rubrik yang dipilih tidak ditemukan.')
             } else {

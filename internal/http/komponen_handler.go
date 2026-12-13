@@ -64,7 +64,7 @@ func (h *KomponenHandler) Ganti(w http.ResponseWriter, r *http.Request) {
 			tulisError(w, http.StatusNotFound, "TIDAK_DITEMUKAN", "rubrik yang dirujuk tidak ditemukan")
 		case errors.Is(err, service.ErrKomponenTerpakai):
 			tulisError(w, http.StatusConflict, "KOMPONEN_TERPAKAI",
-				"komponen yang sudah memiliki penugasan atau hasil tidak dapat dihapus atau dipindah rubrik")
+				"komponen yang sudah memiliki penugasan atau hasil tidak dapat dihapus, dipindah rubrik, atau diubah bobotnya")
 		default:
 			tulisError(w, http.StatusInternalServerError, "KESALAHAN_SERVER", "terjadi kesalahan pada server")
 		}

@@ -7,6 +7,14 @@ import { galat, mockDb } from '../mocks/handlers'
 import { loginSebagaiDosen, renderApp } from '../test/helpers'
 
 describe('Pemasukan nilai', () => {
+    it('menampilkan deskriptor rentang A–E pada kolom Rentang', async () => {
+        loginSebagaiDosen()
+        renderApp('/penilaian/1')
+
+        expect(await screen.findByRole('columnheader', { name: 'Rentang' })).toBeInTheDocument()
+        expect(screen.getByText(/A: 85–100, B: 70–84/)).toBeInTheDocument()
+    })
+
     it('memulihkan isian setelah sesi berakhir dengan 401', async () => {
         const user = userEvent.setup()
         loginSebagaiDosen()

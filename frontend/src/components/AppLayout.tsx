@@ -9,6 +9,7 @@ const MENU: Record<Peran, { to: string; label: string }[]> = {
         { to: '/kelola', label: 'Kelola Rubrik' },
         { to: '/status', label: 'Status Komponen' },
         { to: '/rekap', label: 'Rekap Nilai' },
+        { to: '/audit', label: 'Jejak Audit' },
         { to: '/nilai', label: 'Nilai Kelompok' },
     ],
     mahasiswa: [{ to: '/nilai', label: 'Nilai Kelompok' }],
