@@ -35,6 +35,16 @@ describe('Status komponen', () => {
         expect(await screen.findByText('Tidak ada data yang cocok')).toBeInTheDocument()
     })
 
+    it('membuka detail tidak ikut menyaring daftar berdasarkan komponen', async () => {
+        const user = userEvent.setup()
+        loginSebagaiKoordinator()
+        renderApp('/status')
+
+        await bukaDetail(user, 'CP-2026-1-01')
+        expect(await screen.findByRole('heading', { name: /Detail CP-2026-1-01/ })).toBeInTheDocument()
+        expect(screen.getByLabelText('Komponen')).toHaveValue('')
+    })
+
     it('detail menampilkan nilai total persis dan keterangan nilai gabungan', async () => {
         const user = userEvent.setup()
         loginSebagaiKoordinator()

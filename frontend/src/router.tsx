@@ -5,6 +5,7 @@ import RequireAuth from './components/RequireAuth'
 import RequireRole from './components/RequireRole'
 import ErrorPage from './pages/ErrorPage'
 import NotFoundPage from './pages/NotFoundPage'
+import AuditPage from './pages/AuditPage'
 import KelolaPage from './pages/KelolaPage'
 import NilaiPage from './pages/NilaiPage'
 import RekapPage from './pages/RekapPage'
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
                             { path: '/kelola', element: <KelolaPage /> },
                             { path: '/status', element: <StatusPage /> },
                             { path: '/rekap', element: <RekapPage /> },
+                            { path: '/audit', element: <AuditPage /> },
                         ],
                     },
                     {

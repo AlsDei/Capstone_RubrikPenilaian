@@ -131,20 +131,38 @@ function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugas
                 </p>
             )}
             <form noValidate className="space-y-4">
-                {kriteria.map((k, i) => (
-                    <div key={k.id} className="rounded border bg-white p-3">
-                        <label htmlFor={`nilai-${k.id}`} className="block font-medium">
-                            {k.nama} <span className="text-sm font-normal text-gray-600">(CPMK {k.cpmk}, bobot {k.bobot})</span>
-                        </label>
-                        <input
-                            id={`nilai-${k.id}`} inputMode="numeric" disabled={terkunci}
-                            aria-invalid={!!errors.nilai?.[i]} aria-describedby={`err-${k.id}`}
-                            className="mt-2 w-28 rounded border px-3 py-2 disabled:bg-gray-100"
-                            {...registerDenganDraf(`nilai.${i}`)}
-                        />
-                        <p id={`err-${k.id}`} role="alert" className="mt-1 text-sm text-red-700">{errors.nilai?.[i]?.message}</p>
-                    </div>
-                ))}
+                <div className="overflow-x-auto rounded border bg-white">
+                    <table className="w-full text-left text-sm">
+                        <caption className="sr-only">Skor setiap kriteria</caption>
+                        <thead className="border-b bg-gray-100">
+                            <tr>
+                                <th scope="col" className="p-2">Kriteria</th>
+                                <th scope="col" className="p-2">Rentang</th>
+                                <th scope="col" className="p-2">Nilai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {kriteria.map((k, i) => (
+                                <tr key={k.id} className="border-b align-top last:border-0">
+                                    <td className="p-2">
+                                        <label htmlFor={`nilai-${k.id}`} className="block font-medium">{k.nama}</label>
+                                        <span className="text-xs text-gray-600">CPMK {k.cpmk}, bobot {k.bobot}</span>
+                                    </td>
+                                    <td className="p-2 text-gray-700">{k.deskripsi ?? '—'}</td>
+                                    <td className="p-2">
+                                        <input
+                                            id={`nilai-${k.id}`} inputMode="numeric" disabled={terkunci}
+                                            aria-invalid={!!errors.nilai?.[i]} aria-describedby={`err-${k.id}`}
+                                            className="w-28 rounded border px-3 py-2 disabled:bg-gray-100"
+                                            {...registerDenganDraf(`nilai.${i}`)}
+                                        />
+                                        <p id={`err-${k.id}`} role="alert" className="mt-1 text-sm text-red-700">{errors.nilai?.[i]?.message}</p>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
                 <div>
                     <label htmlFor="catatan" className="block font-medium">Catatan (opsional)</label>
                     <textarea id="catatan" rows={4} disabled={terkunci}

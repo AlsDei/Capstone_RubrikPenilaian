@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import type {
-    HasilDetail, HasilItem, HasilKriteria, Kriteria, KomponenItem, LoginResponse, NilaiKelompok, Paginated, Penilaian,
+    AuditItem, HasilDetail, HasilItem, HasilKriteria, Kriteria, KomponenItem, LoginResponse, NilaiKelompok, Paginated, Penilaian,
     Penugasan, PenugasanInput, PenilaianInput, RekapItem, Rubrik, RubrikInput, RubrikRingkas, Skor, StatusKomponen, StatusPenilaian, TugasItem,
 } from '../api/types'
 
@@ -9,8 +9,13 @@ export function galat(status: number, kode: string, pesan: string, detail?: Reco
 }
 
 // ---------- Data tetap ----------
+const auditAwal: AuditItem[] = [
+    { id: 2, waktu: '2026-11-25T09:30:00Z', aktor: 'KOOR01', aksi: 'BUKA_KEMBALI', kode_kelompok: 'CP-2026-1-02', komponen: 'user-requirement', alasan: 'Koreksi nilai kriteria 2' },
+    { id: 1, waktu: '2026-11-25T08:00:00Z', aktor: 'DSN01', aksi: 'SKOR_DIKIRIM', kode_kelompok: 'CP-2026-1-01', komponen: 'user-requirement', alasan: null },
+]
+
 const kriteria: Kriteria[] = [
-    { id: 1, nama: 'Identifikasi masalah', bobot: 32, cpmk: 1 },
+    { id: 1, nama: 'Identifikasi masalah', bobot: 32, cpmk: 1, deskripsi: 'A: 85–100, B: 70–84, C: 55–69, D: 40–54, E: 0–39' },
     { id: 2, nama: 'User story', bobot: 28, cpmk: 1 },
     { id: 3, nama: 'Desain solusi', bobot: 40, cpmk: 2 },
 ]
@@ -268,6 +273,22 @@ export const handlersKoordinator = [
             halaman,
             per_halaman: perHalaman,
             total: komponen.length,
+        }
+        return HttpResponse.json(body)
+    }),
+
+    http.get('*/api/v1/audit', ({ request }) => {
+        const url = new URL(request.url)
+        const kodeKelompok = url.searchParams.get('kode_kelompok')
+        const kodeKomponen = url.searchParams.get('komponen')
+        const halaman = Math.max(1, Number(url.searchParams.get('halaman')) || 1)
+        const perHalaman = Math.max(1, Number(url.searchParams.get('per_halaman')) || 20)
+        const filtered = auditAwal.filter((a) =>
+            (!kodeKelompok || a.kode_kelompok === kodeKelompok) && (!kodeKomponen || a.komponen === kodeKomponen),
+        )
+        const mulai = (halaman - 1) * perHalaman
+        const body: Paginated<AuditItem> = {
+            data: filtered.slice(mulai, mulai + perHalaman), halaman, per_halaman: perHalaman, total: filtered.length,
         }
         return HttpResponse.json(body)
     }),
