@@ -1,0 +1,23 @@
+# go test -count=1 -v -cover ./internal/domain/...
+# 2026-12-13, go version go1.27.0 windows/amd64, cabang test/domain-float-dan-acak (PR #61)
+=== RUN   TestPresisiTanpaFloat
+=== RUN   TestPresisiTanpaFloat/jebakan_float_1.005
+=== RUN   TestPresisiTanpaFloat/setengah_ke_atas_4.025
+=== RUN   TestPresisiTanpaFloat/setengah_ke_atas_1.125
+=== RUN   TestPresisiTanpaFloat/jebakan_float_0.525
+=== RUN   TestPresisiTanpaFloat/tiga_penilai_sepertiga_eksak
+=== RUN   TestPresisiTanpaFloat/tiga_penilai_bobot_apendiks_desimal_berulang
+=== RUN   TestPresisiTanpaFloat/empat_penilai_tepat_0.005_dibulatkan_ke_atas
+--- PASS: TestPresisiTanpaFloat (0.00s)
+    --- PASS: TestPresisiTanpaFloat/jebakan_float_1.005 (0.00s)
+    --- PASS: TestPresisiTanpaFloat/setengah_ke_atas_4.025 (0.00s)
+    --- PASS: TestPresisiTanpaFloat/setengah_ke_atas_1.125 (0.00s)
+    --- PASS: TestPresisiTanpaFloat/jebakan_float_0.525 (0.00s)
+    --- PASS: TestPresisiTanpaFloat/tiga_penilai_sepertiga_eksak (0.00s)
+    --- PASS: TestPresisiTanpaFloat/tiga_penilai_bobot_apendiks_desimal_berulang (0.00s)
+    --- PASS: TestPresisiTanpaFloat/empat_penilai_tepat_0.005_dibulatkan_ke_atas (0.00s)
+=== RUN   TestAcakTerhadapAcuanBigRat
+--- PASS: TestAcakTerhadapAcuanBigRat (0.02s)
+PASS
+coverage: 100.0% of statements
+ok  	github.com/AlsDei/Capstone_RubrikPenilaian/internal/domain	2.065s	coverage: 100.0% of statements
