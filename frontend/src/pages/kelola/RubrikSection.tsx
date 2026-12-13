@@ -98,7 +98,7 @@ function FormRubrik({ awal, onSelesai, onBatal }: { awal: IsiForm; onSelesai: (p
     const a11y = (k: string) => ({ 'aria-invalid': !!err[k], 'aria-describedby': err[k] ? `rubrik-err-${k}` : undefined })
 
     return (
-        <form onSubmit={kirim} noValidate aria-label={edit ? 'Ubah rubrik' : 'Rubrik baru'} className="mb-4 rounded border bg-white p-4">
+        <form onSubmit={kirim} noValidate aria-label={edit ? 'Ubah rubrik' : 'Rubrik baru'} className="mb-4 rounded-lg border bg-white shadow-kartu p-4">
             <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                     <label htmlFor="rubrik-kode" className="block text-sm font-medium">Kode rubrik</label>
@@ -116,7 +116,7 @@ function FormRubrik({ awal, onSelesai, onBatal }: { awal: IsiForm; onSelesai: (p
             <fieldset className="mt-4">
                 <legend className="text-sm font-medium">Kriteria (jumlah bobot harus 100; saat ini {total})</legend>
                 {f.kriteria.map((k, i) => (
-                    <div key={i} className="mt-2 grid gap-2 rounded border p-2 sm:grid-cols-[2fr_1fr_1fr_2fr_auto]">
+                    <div key={i} className="mt-2 grid gap-2 rounded-lg border p-2 sm:grid-cols-[2fr_1fr_1fr_2fr_auto]">
                         <div>
                             <input aria-label={`Nama kriteria ${i + 1}`} value={k.nama} placeholder="Nama" onChange={(e) => ubahBaris(i, 'nama', e.target.value)} className={inputCls} {...a11y(`kriteria[${i}].nama`)} />
                             {pesan(`kriteria[${i}].nama`)}
@@ -133,24 +133,24 @@ function FormRubrik({ awal, onSelesai, onBatal }: { awal: IsiForm; onSelesai: (p
                             <input aria-label={`Deskripsi kriteria ${i + 1}`} value={k.deskripsi} placeholder="Deskripsi (opsional)" onChange={(e) => ubahBaris(i, 'deskripsi', e.target.value)} className={inputCls} {...a11y(`kriteria[${i}].deskripsi`)} />
                             {pesan(`kriteria[${i}].deskripsi`)}
                         </div>
-                        <button type="button" aria-label={`Hapus kriteria ${i + 1}`} onClick={() => setF((s) => ({ ...s, kriteria: s.kriteria.filter((_, j) => j !== i) }))} className="rounded border px-2 py-1 text-sm">Hapus</button>
+                        <button type="button" aria-label={`Hapus kriteria ${i + 1}`} onClick={() => setF((s) => ({ ...s, kriteria: s.kriteria.filter((_, j) => j !== i) }))} className="rounded-lg border px-2 py-1 text-sm">Hapus</button>
                     </div>
                 ))}
                 {err.kriteria && <p role="alert" className="mt-2 text-sm text-red-700">{err.kriteria}</p>}
-                <button type="button" onClick={() => setF((s) => ({ ...s, kriteria: [...s.kriteria, barisKosong()] }))} className="mt-2 rounded border px-3 py-1 text-sm">Tambah kriteria</button>
+                <button type="button" onClick={() => setF((s) => ({ ...s, kriteria: [...s.kriteria, barisKosong()] }))} className="mt-2 rounded-lg border px-3 py-1 text-sm">Tambah kriteria</button>
             </fieldset>
 
             {pesanGalat && (
-                <p role="alert" className="mt-3 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900">
+                <p role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-900">
                     {pesanGalat}
                     {galat?.kode === 'RUBRIK_TERKUNCI' && (
-                        <button type="button" onClick={buatVersiBaru} className="ml-3 rounded border border-red-400 px-2 py-1">Buat versi baru</button>
+                        <button type="button" onClick={buatVersiBaru} className="ml-3 rounded-lg border border-red-400 px-2 py-1">Buat versi baru</button>
                     )}
                 </p>
             )}
             <div className="mt-3 flex gap-2">
-                <button type="submit" disabled={mengirim} className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">{mengirim ? 'Menyimpan…' : 'Simpan rubrik'}</button>
-                <button type="button" onClick={onBatal} className="rounded border px-4 py-2">Batal</button>
+                <button type="submit" disabled={mengirim} className="rounded-lg bg-blue-700 px-4 py-2 text-white disabled:opacity-50">{mengirim ? 'Menyimpan…' : 'Simpan rubrik'}</button>
+                <button type="button" onClick={onBatal} className="rounded-lg border px-4 py-2">Batal</button>
             </div>
         </form>
     )
@@ -196,19 +196,19 @@ export default function RubrikSection() {
     return (
         <section aria-labelledby="judul-rubrik" className="mb-8">
             <h2 id="judul-rubrik" className="mb-3 text-lg font-semibold">Rubrik</h2>
-            {sukses && <p role="status" className="mb-3 rounded border border-green-300 bg-green-50 p-2 text-sm text-green-900">{sukses}</p>}
-            {galat && <p role="alert" className="mb-3 rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900">{galat}</p>}
+            {sukses && <p role="status" className="mb-3 rounded-lg border border-green-300 bg-green-50 p-2 text-sm text-green-900">{sukses}</p>}
+            {galat && <p role="alert" className="mb-3 rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-900">{galat}</p>}
             {form ? (
                 <FormRubrik key={form.id ?? 'baru'} awal={form} onSelesai={selesai} onBatal={() => setForm(null)} />
             ) : (
-                <button onClick={() => { setSukses(null); setForm({ kode: '', nama: '', kriteria: [barisKosong()] }) }} className="mb-3 rounded bg-blue-700 px-4 py-2 text-white">Rubrik baru</button>
+                <button onClick={() => { setSukses(null); setForm({ kode: '', nama: '', kriteria: [barisKosong()] }) }} className="mb-3 rounded-lg bg-blue-700 px-4 py-2 text-white">Rubrik baru</button>
             )}
             {!data ? (
                 memuat ? <Memuat /> : error ? <Galat error={error} onRetry={reload} /> : null
             ) : data.data.length === 0 ? (
-                <p className="rounded border bg-white p-6 text-center text-gray-700">Belum ada rubrik</p>
+                <p className="rounded-lg border bg-white shadow-kartu p-6 text-center text-gray-700">Belum ada rubrik</p>
             ) : (
-                <div className="overflow-x-auto rounded border bg-white">
+                <div className="overflow-x-auto rounded-lg border bg-white shadow-kartu">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b bg-gray-100">
                             <tr><th scope="col" className="p-2">Kode</th><th scope="col" className="p-2">Nama</th><th scope="col" className="p-2">Versi</th><th scope="col" className="p-2">Status</th><th scope="col" className="p-2">Aksi</th></tr>
@@ -221,8 +221,8 @@ export default function RubrikSection() {
                                     <td className="p-2">{r.versi}</td>
                                     <td className="p-2">{r.terkunci ? 'Terkunci' : 'Dapat diubah'}</td>
                                     <td className="flex gap-2 p-2">
-                                        <button onClick={() => buka(r.id)} aria-label={`Ubah rubrik ${r.kode} versi ${r.versi}`} className="rounded border px-2 py-1">Ubah</button>
-                                        <button onClick={() => versiBaru(r.id)} aria-label={`Buat versi baru dari ${r.kode} versi ${r.versi}`} className="rounded border px-2 py-1">Versi baru</button>
+                                        <button onClick={() => buka(r.id)} aria-label={`Ubah rubrik ${r.kode} versi ${r.versi}`} className="rounded-lg border px-2 py-1">Ubah</button>
+                                        <button onClick={() => versiBaru(r.id)} aria-label={`Buat versi baru dari ${r.kode} versi ${r.versi}`} className="rounded-lg border px-2 py-1">Versi baru</button>
                                     </td>
                                 </tr>
                             ))}

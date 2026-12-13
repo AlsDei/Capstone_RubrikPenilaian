@@ -7,6 +7,7 @@ import { api } from '../api/client'
 import { ApiError } from '../api/errors'
 import { useSession } from '../store/session'
 import type { LoginResponse } from '../api/types'
+import logo from '../assets/logo-lengkap.png'
 
 const skema = z.object({
   identitas: z.string().trim().min(1, 'Identitas wajib diisi').max(64, 'Maksimal 64 karakter'),
@@ -67,16 +68,18 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto mt-16 max-w-sm p-4">
-      <h1 className="mb-6 text-2xl font-semibold">Masuk</h1>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-gray-50 p-4">
+      <div className="w-full max-w-sm rounded-2xl border bg-white p-8 shadow-kartu">
+        <img src={logo} alt="" className="mx-auto mb-4 h-24 w-auto" />
+        <h1 className="mb-6 text-center text-2xl font-semibold">Masuk</h1>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <div>
           <label htmlFor="identitas" className="block text-sm font-medium">Identitas</label>
           <input
             id="identitas"
             autoComplete="username"
             aria-invalid={!!errors.identitas}
-            className="mt-1 w-full rounded border px-3 py-2"
+            className="mt-1 w-full rounded-lg border px-3 py-2.5"
             {...register('identitas')}
           />
           {errors.identitas && <p role="alert" className="mt-1 text-sm text-red-700">{errors.identitas.message}</p>}
@@ -88,20 +91,21 @@ export default function LoginPage() {
             type="password"
             autoComplete="current-password"
             aria-invalid={!!errors.password}
-            className="mt-1 w-full rounded border px-3 py-2"
+            className="mt-1 w-full rounded-lg border px-3 py-2.5"
             {...register('password')}
           />
           {errors.password && <p role="alert" className="mt-1 text-sm text-red-700">{errors.password.message}</p>}
         </div>
-        {galat && <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">{galat}</p>}
+        {galat && <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-800">{galat}</p>}
         <button
           type="submit"
           disabled={isSubmitting || jeda}
-          className="w-full rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50"
+          className="w-full rounded-lg bg-blue-700 px-4 py-2.5 font-medium text-white shadow-sm disabled:opacity-50"
         >
           {isSubmitting ? 'Memproses…' : 'Masuk'}
         </button>
       </form>
+      </div>
     </main>
   )
 }

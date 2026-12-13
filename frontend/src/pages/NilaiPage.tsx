@@ -22,7 +22,7 @@ function NilaiKelompokView({ kode, mahasiswa }: { kode: string; mahasiswa: boole
         <div className="space-y-4">
             <h2 className="text-lg font-semibold">{data.nama_kelompok ?? data.kode_kelompok} ({data.kode_kelompok})</h2>
             {data.komponen.map((k) => (
-                <section key={k.kode} aria-label={k.nama} className="rounded border bg-white p-4">
+                <section key={k.kode} aria-label={k.nama} className="rounded-lg border bg-white shadow-kartu p-4">
                     <h3 className="font-medium">{k.nama} <span className="text-sm text-gray-600">(bobot {k.bobot_komponen}%)</span></h3>
                     <p className="mt-1">Nilai: <strong>{k.nilai_gabungan}</strong></p>
                     <table className="mt-2 w-full text-left text-sm">
@@ -70,9 +70,9 @@ export default function NilaiPage() {
                 <form onSubmit={cari} aria-label="Pilih kelompok" className="mb-4 flex items-end gap-2">
                     <div>
                         <label htmlFor="nilai-kelompok" className="block text-sm font-medium">Kode kelompok</label>
-                        <input id="nilai-kelompok" value={isian} onChange={(e) => setIsian(e.target.value)} placeholder="mis. CP-2026-1-01" className="mt-1 rounded border px-3 py-2" />
+                        <input id="nilai-kelompok" value={isian} onChange={(e) => setIsian(e.target.value)} placeholder="mis. CP-2026-1-01" className="mt-1 rounded-lg border px-3 py-2" />
                     </div>
-                    <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white">Tampilkan</button>
+                    <button type="submit" className="rounded-lg bg-blue-700 px-4 py-2 text-white">Tampilkan</button>
                 </form>
             )}
             {kode ? (

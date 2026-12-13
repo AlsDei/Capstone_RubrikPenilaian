@@ -74,7 +74,7 @@ export default function RekapPage() {
                         id="rekap-tingkat"
                         value={tingkat}
                         onChange={(e) => ubahParam((p) => { p.set('tingkat', e.target.value); p.set('halaman', '1') })}
-                        className="mt-1 rounded border px-3 py-2"
+                        className="mt-1 rounded-lg border px-3 py-2"
                     >
                         <option value="kelompok">Per kelompok</option>
                         <option value="mahasiswa">Per mahasiswa</option>
@@ -83,7 +83,7 @@ export default function RekapPage() {
                 <button
                     onClick={unduh}
                     disabled={mengunduh || !!belumLengkap}
-                    className="rounded border bg-white px-3 py-2 disabled:opacity-50"
+                    className="rounded-lg border bg-white shadow-kartu px-3 py-2 disabled:opacity-50"
                 >
                     {mengunduh ? 'Mengunduh…' : 'Unduh CSV'}
                 </button>
@@ -96,11 +96,11 @@ export default function RekapPage() {
             ) : !data ? (
                 memuat ? <Memuat /> : error ? <Galat error={error} onRetry={reload} /> : null
             ) : data.data.length === 0 ? (
-                <p className="rounded border bg-white p-6 text-center text-gray-700">Belum ada data rekap</p>
+                <p className="rounded-lg border bg-white shadow-kartu p-6 text-center text-gray-700">Belum ada data rekap</p>
             ) : (
                 <>
                     {error && <Galat error={error} onRetry={reload} />}
-                    <div className="overflow-x-auto rounded border bg-white">
+                    <div className="overflow-x-auto rounded-lg border bg-white shadow-kartu">
                         <table className="w-full text-left text-sm">
                             <thead className="border-b bg-gray-100">
                                 <tr>
@@ -128,7 +128,7 @@ export default function RekapPage() {
                         <button
                             disabled={halaman <= 1}
                             onClick={() => ubahParam((p) => p.set('halaman', String(halaman - 1)))}
-                            className="rounded border px-3 py-1 disabled:opacity-50"
+                            className="rounded-lg border px-3 py-1 disabled:opacity-50"
                         >
                             Sebelumnya
                         </button>
@@ -136,7 +136,7 @@ export default function RekapPage() {
                         <button
                             disabled={halaman >= totalHalaman}
                             onClick={() => ubahParam((p) => p.set('halaman', String(halaman + 1)))}
-                            className="rounded border px-3 py-1 disabled:opacity-50"
+                            className="rounded-lg border px-3 py-1 disabled:opacity-50"
                         >
                             Berikutnya
                         </button>
