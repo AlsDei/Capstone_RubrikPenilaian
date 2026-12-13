@@ -43,13 +43,12 @@ Bukti mentah:
 - `docs/bukti/t3-penugasan-count20.txt` (penugasan bersamaan, 20 eksekusi)
 - `docs/bukti/go-test-semua-count3.txt` (`gofmt`, `go vet`, dan seluruh suite tiga kali ulang)
 
-## 4. Race detector (`-race`): belum dijalankan di sini
+## 4. Race detector (`-race`)
 
-`go test -race` membutuhkan cgo dan kompilator C (gcc). Komputer ini tidak memilikinya (`CGO_ENABLED=0`),
-dan Docker Desktop tidak sedang berjalan, sehingga `-race` **tidak dijalankan secara lokal**.
-Hasil di atas dengan demikian adalah uji ulang biasa, bukan uji dengan race detector.
-CI di `.github/workflows/ci.yml` menjalankan `go test -race -count=1 ./...`; log lokal dengan `-race`
-perlu dilengkapi setelah gcc terpasang (misalnya MinGW-w64) atau dari log CI.
+Secara lokal di Windows (`CGO_ENABLED=0` tanpa gcc), `go test -race` tidak dijalankan; pengujian lokal pada bagian 3 dan bagian 7 menggunakan uji ulang biasa. Namun, **CI GitHub Actions** (`.github/workflows/ci.yml`, `ubuntu-latest` + PostgreSQL 16-alpine) menjalankan `go test -race -count=1 ./...` terhadap seluruh paket termasuk seluruh tes konkurensi dan integrasi:
+
+- PR #60 (`test/t3-acuan-dan-jeda`): `Backend (Go + PostgreSQL)` **lulus dalam 58s** (0 data race) — `https://github.com/AlsDei/Capstone_RubrikPenilaian/actions/runs/49076284461/job/150960961849`
+- PR #61 (`test/domain-float-dan-acak`): `Backend (Go + PostgreSQL)` **lulus dalam 1m7s** (0 data race) — `https://github.com/AlsDei/Capstone_RubrikPenilaian/actions/runs/49076771413/job/150962488589`
 
 ## 5. Bukti tambahan yang ikut dibuat
 
@@ -81,3 +80,20 @@ membalas 500 karena PostgreSQL menolak byte NUL pada teks. Bukan injeksi (tidak 
 tetapi masukan jahat sebaiknya 4xx. Perbaikan terpisah: `tolakByteNUL` di `internal/http/router.go` menjawab 400
 `PERMINTAAN_RUSAK`, dan payload NUL kini ada di tes injeksi. Escape `\u0000` di badan JSON (mis. `catatan`, `penilai`)
 juga ditolak 400 di `bacaBodyOpsi` (`internal/http/rubrik_handler.go`); sebelumnya 500.
+
+## 7. Pembaruan bukti T3 (13 Desember 2026 — Akbar)
+
+Pengujian lanjutan dijalankan pada Windows (`go1.27.0 windows/amd64`) terhadap PostgreSQL 18.6 lokal (`capstone_m5b_test`, port 5432) untuk melengkapi seluruh baris target Proposal bagian F dan E9:
+
+| Tes / Bukti | Skenario | Hasil |
+|---|---|---|
+| `TestKirimSaatFinalisasiDiTengah` (PR #60) | Hook `setelahBacaSkor` menahan transaksi finalisasi 500 ms tepat di antara pembacaan skor dan `UPDATE status`; penilai mencoba mengubah skor saat jeda. Perubahan tertahan sampai COMMIT, nilai final dan `nilai_total` tetap skor lama (tidak ada data "setengah baru"), kirim sesudahnya `ErrNilaiTerkunci`, audit `FINALISASI` tepat 1 | 5/5 lulus lokal (`-count=5`) + lulus CI `-race` |
+| `TestKirimParalel4Goroutine100Putaran` (PR #60) | 4 goroutine penilai dimulai serentak per putaran sebanyak 100 putaran; `nilai_gabungan`, `perlu_kalibrasi=false`, dan tiap `nilai_total` diverifikasi terhadap acuan `big.Rat` di **setiap putaran** (100 dari 100 putaran) | 5/5 lulus lokal (500/500 putaran cocok, 0 deadlock, 0 galat) + lulus CI `-race` |
+| `TestPresisiTanpaFloat` & `TestAcakTerhadapAcuanBigRat` (PR #61) | Angka jebakan `float64` (`1.005`, `80.005`, `1.125`, `0.525`, desimal berulang `/3`) membuktikan `float64` meleset pada `1.005` (`1.00`) dan `80.005` (`80.00`) sedangkan `big.Rat` menghasilkan `1.01` dan `80.01`; 1.000 kasus acak deterministik memverifikasi `HitungGabungan`, `HitungTotalPenilai`, kalibrasi, dan batas selisih rata-rata `nilai_total` terhadap `nilai_gabungan` terbulat `<= 0,005` | Lulus, cakupan `internal/domain` **100.0%** + lulus CI `-race` |
+| Query `psql` pada `audit_log` | Memeriksa seluruh 7 aksi tulis (`SKOR_DISIMPAN`, `SKOR_DIKIRIM`, `FINALISASI`, `BUKA_KEMBALI`, `RILIS`, `PENUGASAN_DITAMBAH`, `PENUGASAN_DIHAPUS`) serta menjalankan `UPDATE` dan `DELETE` langsung pada `audit_log` | 7/7 aksi tercatat; `UPDATE` dan `DELETE` ditolak trigger (`ERROR: audit_log bersifat append-only`) |
+
+Bukti mentah tambahan:
+
+- `docs/bukti/t3-acuan-jeda-count5.txt` (6 tes konkurensi termasuk `TestKirimSaatFinalisasiDiTengah` dan 100/100 putaran per putaran, 30 eksekusi lulus dalam 107.056s)
+- `docs/bukti/domain-presisi-dan-acak.txt` (`TestPresisiTanpaFloat` dan `TestAcakTerhadapAcuanBigRat`, cakupan `internal/domain` 100.0%)
+- `docs/bukti/audit-append-only-psql.txt` (rekap 7 aksi `audit_log` dan penolakan `UPDATE`/`DELETE` oleh trigger via `psql`)
