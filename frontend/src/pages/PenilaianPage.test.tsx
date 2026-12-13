@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http } from 'msw'
+import { delay, http } from 'msw'
 import { server } from '../mocks/server'
 import { galat, mockDb } from '../mocks/handlers'
 import { loginSebagaiDosen, renderApp } from '../test/helpers'
@@ -67,6 +67,28 @@ describe('Pemasukan nilai', () => {
 
         await user.click(screen.getByRole('button', { name: 'Kirim' }))
         expect(await screen.findByText('Penilaian terkirim.')).toBeInTheDocument()
+    })
+
+    it('klik cepat lima kali pada Kirim hanya mengirim satu permintaan', async () => {
+        const user = userEvent.setup()
+        let jumlahPermintaan = 0
+        server.use(
+            http.post('*/api/v1/penugasan/1/penilaian/kirim', async () => {
+                jumlahPermintaan += 1
+                await delay(50)
+            }),
+        )
+        loginSebagaiDosen()
+        renderApp('/penilaian/1')
+        await user.type(await screen.findByLabelText(/Identifikasi masalah/), '80')
+        await user.type(screen.getByLabelText(/User story/), '75')
+        await user.type(screen.getByLabelText(/Desain solusi/), '90')
+        const tombol = screen.getByRole('button', { name: 'Kirim' })
+
+        for (let i = 0; i < 5; i += 1) fireEvent.click(tombol)
+
+        expect(await screen.findByText('Penilaian terkirim.')).toBeInTheDocument()
+        expect(jumlahPermintaan).toBe(1)
     })
 
     it('kasus galat 409 NILAI_TERKUNCI: pesan tampil, status dimuat ulang, isian hanya-baca', async () => {
