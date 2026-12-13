@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
-// Empat penilai mengirim dan merevisi skor bersamaan, masing-masing 100 putaran.
-// Setelah semuanya selesai, nilai_gabungan dan nilai_total harus persis sama dengan
-// hitungan independen dari skor putaran terakhir. Hasil yang basi (lost update)
-// berarti penghitungan ulang tidak berjalan di bawah kunci baris hasil.
+// Empat penilai mengirim skor bersamaan pada satu kelompok x komponen, diulang 100 putaran.
+// Di akhir SETIAP putaran, nilai_gabungan, perlu_kalibrasi, dan nilai_total tiap penilai
+// dibandingkan dengan perhitungan acuan big.Rat dari skor putaran itu (target Proposal F:
+// 100 dari 100 putaran sama dengan acuan, 0 deadlock, 0 galat).
 func TestKirimParalel4Goroutine100Putaran(t *testing.T) {
 	if testing.Short() {
 		t.Skip("tes konkurensi panjang dilewati pada -short")
@@ -29,56 +29,56 @@ func TestKirimParalel4Goroutine100Putaran(t *testing.T) {
 		return s
 	}
 
-	galat := make([]error, penilai)
-	mulai := make(chan struct{})
-	var wg sync.WaitGroup
-	for p := 0; p < penilai; p++ {
-		wg.Add(1)
-		go func(p int) {
-			defer wg.Done()
-			<-mulai
-			for r := 0; r < putaran; r++ {
-				if err := d.kirim(db, p, skorPutaran(p, r)...); err != nil {
-					galat[p] = fmt.Errorf("putaran %d: %w", r, err)
-					return
-				}
-			}
-		}(p)
-	}
-	close(mulai)
-	wg.Wait()
-	for p, err := range galat {
-		if err != nil {
-			t.Fatalf("penilai %d: %v", p+1, err)
+	skorR := make([][]int, penilai)
+	for r := 0; r < putaran; r++ {
+		for p := 0; p < penilai; p++ {
+			skorR[p] = skorPutaran(p, r)
 		}
-	}
 
-	akhir := make([][]int, penilai)
-	for p := range akhir {
-		akhir[p] = skorPutaran(p, putaran-1)
-	}
+		galat := make([]error, penilai)
+		mulai := make(chan struct{})
+		var wg sync.WaitGroup
+		for p := 0; p < penilai; p++ {
+			wg.Add(1)
+			go func(p int, s []int) {
+				defer wg.Done()
+				<-mulai
+				if err := d.kirim(db, p, s...); err != nil {
+					galat[p] = fmt.Errorf("putaran %d penilai %d: %w", r, p+1, err)
+				}
+			}(p, skorR[p])
+		}
+		close(mulai)
+		wg.Wait()
+		for _, err := range galat {
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
 
-	status, nilai := d.statusDB(t, db)
-	if want := d.nilaiHarapan(akhir...); status != "berjalan" || nilai.String != want {
-		t.Fatalf("nilai_gabungan = %v (status %s), want %s", nilai, status, want)
-	}
-	var perlu bool
-	if err := db.QueryRow(`SELECT perlu_kalibrasi FROM hasil_komponen WHERE kode_kelompok = $1 AND komponen = $2`,
-		d.kode, komponenUji).Scan(&perlu); err != nil {
-		t.Fatal(err)
-	}
-	if perlu {
-		t.Fatal("perlu_kalibrasi menyala padahal selisih skor tidak pernah melewati 20")
-	}
-	for p := 0; p < penilai; p++ {
-		var total string
-		if err := db.QueryRow(`SELECT nilai_total::text FROM penugasan WHERE id = $1`, d.penugasan[p]).Scan(&total); err != nil {
+		status, nilai := d.statusDB(t, db)
+		if want := d.nilaiHarapan(skorR...); status != "berjalan" || !nilai.Valid || nilai.String != want {
+			t.Fatalf("putaran %d: nilai_gabungan = %v (status %s), want %s", r, nilai, status, want)
+		}
+		var perlu bool
+		if err := db.QueryRow(`SELECT perlu_kalibrasi FROM hasil_komponen WHERE kode_kelompok = $1 AND komponen = $2`,
+			d.kode, komponenUji).Scan(&perlu); err != nil {
 			t.Fatal(err)
 		}
-		if want := d.nilaiHarapan(akhir[p]); total != want {
-			t.Fatalf("nilai_total penilai %d = %s, want %s", p+1, total, want)
+		if perlu {
+			t.Fatalf("putaran %d: perlu_kalibrasi menyala padahal selisih skor tidak pernah melewati 20", r)
+		}
+		for p := 0; p < penilai; p++ {
+			var total string
+			if err := db.QueryRow(`SELECT nilai_total::text FROM penugasan WHERE id = $1`, d.penugasan[p]).Scan(&total); err != nil {
+				t.Fatal(err)
+			}
+			if want := d.nilaiHarapan(skorR[p]); total != want {
+				t.Fatalf("putaran %d: nilai_total penilai %d = %s, want %s", r, p+1, total, want)
+			}
 		}
 	}
+
 	var dikirim int
 	if err := db.QueryRow(`
 		SELECT count(*) FROM penilaian pn JOIN penugasan p ON p.id = pn.penugasan_id
@@ -88,6 +88,7 @@ func TestKirimParalel4Goroutine100Putaran(t *testing.T) {
 	if dikirim != penilai {
 		t.Fatalf("penilaian dikirim = %d, want %d", dikirim, penilai)
 	}
+	t.Logf("%d dari %d putaran sama persis dengan acuan big.Rat", putaran, putaran)
 }
 
 // Revisi skor dan finalisasi berlomba pada 200 kelompok. Hanya dua urutan yang sah:

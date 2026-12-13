@@ -23,8 +23,9 @@ type FinalisasiRepo interface {
 // hookTes hanya diisi oleh tes (paket yang sama) untuk menahan transaksi atau
 // menyisipkan galat. Pada produksi keduanya nil dan tidak berpengaruh.
 type hookTes struct {
-	setelahKunci  func()
-	sebelumCommit func() error
+	setelahKunci    func()
+	setelahBacaSkor func()
+	sebelumCommit   func() error
 }
 
 type finalisasiRepo struct {
@@ -103,6 +104,9 @@ func (r *finalisasiRepo) Finalisasi(ctx context.Context, aktor, kodeKelompok, ko
 		penilaian, err := ambilSemuaPenilaianTerkirim(ctx, tx, kodeKelompok, komponen)
 		if err != nil {
 			return err
+		}
+		if r.hook.setelahBacaSkor != nil {
+			r.hook.setelahBacaSkor()
 		}
 		hasil, err := domain.HitungGabungan(kriteria, penilaian)
 		if err != nil {

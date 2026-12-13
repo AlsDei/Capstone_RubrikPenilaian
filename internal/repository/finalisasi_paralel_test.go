@@ -130,6 +130,74 @@ func TestKirimSaatFinalisasiBerjalan(t *testing.T) {
 	}
 }
 
+// Jeda disisipkan di tengah finalisasi (sesudah membaca skor, sebelum menghitung dan UPDATE status).
+// Selama jeda, penilai mencoba mengubah skor: perubahan harus tertahan sampai COMMIT, nilai final
+// tidak tercampur data "setengah baru", dan kirim sesudahnya ditolak ErrNilaiTerkunci (Proposal F).
+func TestKirimSaatFinalisasiDiTengah(t *testing.T) {
+	db := bukaDBTes(t)
+	d := siapFinal(t, db)
+
+	setelahBaca := make(chan struct{})
+	lepas := make(chan struct{})
+	var lepasSekali sync.Once
+	lepasFn := func() { lepasSekali.Do(func() { close(lepas) }) }
+	defer lepasFn()
+
+	repo := &finalisasiRepo{db: db, hook: hookTes{setelahBacaSkor: func() {
+		close(setelahBaca)
+		<-lepas
+	}}}
+
+	finalCh := make(chan error, 1)
+	go func() {
+		_, err := repo.Finalisasi(context.Background(), d.koordinator, d.kode, komponenUji)
+		finalCh <- err
+	}()
+	select {
+	case <-setelahBaca:
+	case <-time.After(10 * time.Second):
+		t.Fatal("finalisasi tidak mencapai titik setelah baca skor")
+	}
+
+	kirimCh := make(chan error, 1)
+	go func() { kirimCh <- d.kirim(db, 0, 100, 100, 100) }()
+
+	// Perubahan skor harus tertahan selama transaksi finalisasi belum COMMIT.
+	select {
+	case err := <-kirimCh:
+		t.Fatalf("kirim selesai (err=%v) padahal finalisasi sedang berada di antara baca skor dan UPDATE status", err)
+	case <-time.After(500 * time.Millisecond):
+	}
+
+	lepasFn()
+	if err := <-finalCh; err != nil {
+		t.Fatalf("finalisasi: %v", err)
+	}
+	select {
+	case err := <-kirimCh:
+		if !errors.Is(err, ErrNilaiTerkunci) {
+			t.Fatalf("kirim setelah finalisasi: err = %v, want ErrNilaiTerkunci", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("kirim tidak selesai setelah kunci dilepas")
+	}
+
+	status, nilai := d.statusDB(t, db)
+	if status != "final" || nilai.String != d.harapan {
+		t.Fatalf("db: status=%s nilai=%v, want final/%s", status, nilai, d.harapan)
+	}
+	var total string
+	if err := db.QueryRow(`SELECT nilai_total::text FROM penugasan WHERE id = $1`, d.penugasan[0]).Scan(&total); err != nil {
+		t.Fatal(err)
+	}
+	if want := d.nilaiHarapan([]int{80, 70, 90}); total != want {
+		t.Fatalf("nilai_total penilai 1 = %s, want %s (skor 100 tidak boleh masuk)", total, want)
+	}
+	if n := d.jumlahAudit(t, db, "FINALISASI"); n != 1 {
+		t.Fatalf("baris audit FINALISASI = %d, want 1", n)
+	}
+}
+
 // Galat tepat sebelum COMMIT membatalkan semuanya: status, nilai_total, dan audit
 // tidak berubah, dan kunci terlepas sehingga finalisasi berikutnya berhasil.
 func TestFinalisasiGalatSebelumCommit(t *testing.T) {
