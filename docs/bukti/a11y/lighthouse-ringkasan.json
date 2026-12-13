@@ -1,0 +1,44 @@
+[
+ {
+  "halaman": "login",
+  "mode": "desktop",
+  "url": "http://localhost:3210/#/login",
+  "skorA11y": 100,
+  "auditGagal": "-"
+ },
+ {
+  "halaman": "login",
+  "mode": "mobile",
+  "url": "http://localhost:3210/#/login",
+  "skorA11y": 100,
+  "auditGagal": "-"
+ },
+ {
+  "halaman": "penilaian",
+  "mode": "desktop",
+  "url": "http://localhost:3210/#/penilaian/1",
+  "skorA11y": 100,
+  "auditGagal": "-"
+ },
+ {
+  "halaman": "penilaian",
+  "mode": "mobile",
+  "url": "http://localhost:3210/#/penilaian/1",
+  "skorA11y": 100,
+  "auditGagal": "-"
+ },
+ {
+  "halaman": "status",
+  "mode": "desktop",
+  "url": "http://localhost:3210/#/status",
+  "skorA11y": 100,
+  "auditGagal": "-"
+ },
+ {
+  "halaman": "status",
+  "mode": "mobile",
+  "url": "http://localhost:3210/#/status",
+  "skorA11y": 100,
+  "auditGagal": "-"
+ }
+]

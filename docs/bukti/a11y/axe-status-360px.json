@@ -1,0 +1,11 @@
+{
+ "url": "http://localhost:3210/#/status",
+ "waktu": "2026-12-13T15:05:52.903Z",
+ "axe": {
+  "name": "axe-core",
+  "version": "4.14.1"
+ },
+ "pelanggaran": [],
+ "lulus": 38,
+ "tidakBerlaku": 53
+}
