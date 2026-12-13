@@ -1,0 +1,158 @@
+{
+ "mode": "slow4g-acak",
+ "jaringan": {
+  "offline": false,
+  "latency": 150,
+  "downloadThroughput": 209715.2,
+  "uploadThroughput": 96000
+ },
+ "pergantian": 20,
+ "permintaanApi": {
+  "dikirim": 34,
+  "dibatalkan": 0,
+  "selesai": 34
+ },
+ "sampelInvarian": 598,
+ "transienSatuFrame": 0,
+ "responsUsangTampil": 4,
+ "pelanggaran": [
+  {
+   "t": 1797174656344,
+   "jenis": "baris-filter-lain",
+   "aktif": "user-requirement",
+   "tampil": "Laporan Akhir"
+  },
+  {
+   "t": 1797174656977,
+   "jenis": "baris-filter-lain",
+   "aktif": "user-requirement",
+   "tampil": "Presentasi Akhir"
+  },
+  {
+   "t": 1797174657398,
+   "jenis": "baris-filter-lain",
+   "aktif": "presentasi-akhir",
+   "tampil": "Laporan Progress"
+  },
+  {
+   "t": 1797174658458,
+   "jenis": "baris-filter-lain",
+   "aktif": "user-requirement",
+   "tampil": "Presentasi Akhir"
+  }
+ ],
+ "tampilanAkhirCocokApi": false,
+ "filterAkhir": "user-requirement",
+ "barisTampil": [
+  "Tim 01 | Laporan Akhir",
+  "Tim 02 | Laporan Akhir",
+  "Tim 03 | Laporan Akhir"
+ ],
+ "barisHarapApi": [
+  "Tim 01 | User Requirement dan Desain",
+  "Tim 02 | User Requirement dan Desain",
+  "Tim 03 | User Requirement dan Desain"
+ ],
+ "log": [
+  {
+   "i": 1,
+   "aksi": "layar",
+   "n": "Rekap Nilai"
+  },
+  {
+   "i": 2,
+   "aksi": "layar",
+   "n": "Jejak Audit"
+  },
+  {
+   "i": 3,
+   "aksi": "layar",
+   "n": "Kelola Rubrik"
+  },
+  {
+   "i": 4,
+   "aksi": "layar",
+   "n": "Status Komponen"
+  },
+  {
+   "i": 5,
+   "aksi": "layar",
+   "n": "Rekap Nilai"
+  },
+  {
+   "i": 6,
+   "aksi": "layar",
+   "n": "Jejak Audit"
+  },
+  {
+   "i": 7,
+   "aksi": "layar",
+   "n": "Kelola Rubrik"
+  },
+  {
+   "i": 8,
+   "aksi": "layar",
+   "n": "Status Komponen"
+  },
+  {
+   "i": 9,
+   "aksi": "layar",
+   "n": "Jejak Audit"
+  },
+  {
+   "i": 10,
+   "aksi": "layar",
+   "n": "Status Komponen"
+  },
+  {
+   "i": 11,
+   "aksi": "filter",
+   "k": "user-requirement"
+  },
+  {
+   "i": 12,
+   "aksi": "filter",
+   "k": "laporan-progress"
+  },
+  {
+   "i": 13,
+   "aksi": "filter",
+   "k": "laporan-akhir"
+  },
+  {
+   "i": 14,
+   "aksi": "filter",
+   "k": "presentasi-akhir"
+  },
+  {
+   "i": 15,
+   "aksi": "filter",
+   "k": "user-requirement"
+  },
+  {
+   "i": 16,
+   "aksi": "filter",
+   "k": "laporan-akhir"
+  },
+  {
+   "i": 17,
+   "aksi": "filter",
+   "k": "laporan-progress"
+  },
+  {
+   "i": 18,
+   "aksi": "filter",
+   "k": "presentasi-akhir"
+  },
+  {
+   "i": 19,
+   "aksi": "filter",
+   "k": "laporan-akhir"
+  },
+  {
+   "i": 20,
+   "aksi": "filter",
+   "k": "user-requirement"
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "mode": "slow4g",
+ "jaringan": {
+  "offline": false,
+  "latency": 150,
+  "downloadThroughput": 209715.2,
+  "uploadThroughput": 96000
+ },
+ "pergantian": 20,
+ "permintaanApi": {
+  "dikirim": 34,
+  "dibatalkan": 15,
+  "selesai": 19
+ },
+ "sampelInvarian": 509,
+ "transienSatuFrame": 5,
+ "responsUsangTampil": 0,
+ "pelanggaran": [],
+ "tampilanAkhirCocokApi": true,
+ "filterAkhir": "user-requirement",
+ "barisTampil": [
+  "Tim 01 | User Requirement dan Desain",
+  "Tim 02 | User Requirement dan Desain",
+  "Tim 03 | User Requirement dan Desain"
+ ],
+ "barisHarapApi": [
+  "Tim 01 | User Requirement dan Desain",
+  "Tim 02 | User Requirement dan Desain",
+  "Tim 03 | User Requirement dan Desain"
+ ],
+ "log": [
+  {
+   "i": 1,
+   "aksi": "layar",
+   "n": "Rekap Nilai"
+  },
+  {
+   "i": 2,
+   "aksi": "layar",
+   "n": "Jejak Audit"
+  },
+  {
+   "i": 3,
+   "aksi": "layar",
+   "n": "Kelola Rubrik"
+  },
+  {
+   "i": 4,
+   "aksi": "layar",
+   "n": "Status Komponen"
+  },
+  {
+   "i": 5,
+   "aksi": "layar",
+   "n": "Rekap Nilai"
+  },
+  {
+   "i": 6,
+   "aksi": "layar",
+   "n": "Jejak Audit"
+  },
+  {
+   "i": 7,
+   "aksi": "layar",
+   "n": "Kelola Rubrik"
+  },
+  {
+   "i": 8,
+   "aksi": "layar",
+   "n": "Status Komponen"
+  },
+  {
+   "i": 9,
+   "aksi": "layar",
+   "n": "Jejak Audit"
+  },
+  {
+   "i": 10,
+   "aksi": "layar",
+   "n": "Status Komponen"
+  },
+  {
+   "i": 11,
+   "aksi": "filter",
+   "k": "user-requirement"
+  },
+  {
+   "i": 12,
+   "aksi": "filter",
+   "k": "laporan-progress"
+  },
+  {
+   "i": 13,
+   "aksi": "filter",
+   "k": "laporan-akhir"
+  },
+  {
+   "i": 14,
+   "aksi": "filter",
+   "k": "presentasi-akhir"
+  },
+  {
+   "i": 15,
+   "aksi": "filter",
+   "k": "user-requirement"
+  },
+  {
+   "i": 16,
+   "aksi": "filter",
+   "k": "laporan-akhir"
+  },
+  {
+   "i": 17,
+   "aksi": "filter",
+   "k": "laporan-progress"
+  },
+  {
+   "i": 18,
+   "aksi": "filter",
+   "k": "presentasi-akhir"
+  },
+  {
+   "i": 19,
+   "aksi": "filter",
+   "k": "laporan-akhir"
+  },
+  {
+   "i": 20,
+   "aksi": "filter",
+   "k": "user-requirement"
+  }
+ ]
+}

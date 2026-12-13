@@ -1,0 +1,62 @@
+[
+ {
+  "halaman": "login",
+  "lebar": 1280,
+  "kritis": 0,
+  "serius": 0,
+  "sedang": 0,
+  "ringan": 0,
+  "aturanLulus": 28,
+  "detail": []
+ },
+ {
+  "halaman": "penilaian",
+  "lebar": 1280,
+  "kritis": 0,
+  "serius": 0,
+  "sedang": 0,
+  "ringan": 0,
+  "aturanLulus": 40,
+  "detail": []
+ },
+ {
+  "halaman": "status",
+  "lebar": 1280,
+  "kritis": 0,
+  "serius": 0,
+  "sedang": 0,
+  "ringan": 0,
+  "aturanLulus": 37,
+  "detail": []
+ },
+ {
+  "halaman": "login",
+  "lebar": 360,
+  "kritis": 0,
+  "serius": 0,
+  "sedang": 0,
+  "ringan": 0,
+  "aturanLulus": 28,
+  "detail": []
+ },
+ {
+  "halaman": "penilaian",
+  "lebar": 360,
+  "kritis": 0,
+  "serius": 0,
+  "sedang": 0,
+  "ringan": 0,
+  "aturanLulus": 41,
+  "detail": []
+ },
+ {
+  "halaman": "status",
+  "lebar": 360,
+  "kritis": 0,
+  "serius": 0,
+  "sedang": 0,
+  "ringan": 0,
+  "aturanLulus": 38,
+  "detail": []
+ }
+]
