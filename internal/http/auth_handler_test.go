@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/auth"
 	"github.com/AlsDei/Capstone_RubrikPenilaian/internal/service"
 	"net/http"
 	"net/http/httptest"
@@ -28,39 +29,13 @@ func (f *fakeAuthSvc) GantiPassword(_ context.Context, _, _ string, _ time.Time)
 	return f.gantiHasil, f.gantiErr
 }
 
-// Router tes dengan fake service.
+// Router tes: handler asli dengan service palsu.
 func buatRouterTes(svc *fakeAuthSvc) http.Handler {
 	mux := http.NewServeMux()
-	h := &AuthHandler{svc: (*service.AuthService)(nil)}
-
-	mux.HandleFunc("POST /api/v1/auth/login", func(w http.ResponseWriter, r *http.Request) {
-		var req loginRequest
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "body tidak dapat dibaca")
-			return
-		}
-		if req.Identitas == "" || req.Password == "" {
-			tulisError(w, http.StatusUnprocessableEntity, "VALIDASI_GAGAL", "identitas dan password wajib diisi")
-			return
-		}
-		hasil, err := svc.Login(r.Context(), req.Identitas, req.Password, time.Now())
-		if err == service.ErrKredensialSalah {
-			tulisError(w, http.StatusUnauthorized, "KREDENSIAL_SALAH", "identitas atau kata sandi salah")
-			return
-		}
-		if err != nil {
-			tulisError(w, http.StatusInternalServerError, "GALAT_SERVER", "terjadi kesalahan")
-			return
-		}
-		tulisJSON(w, http.StatusOK, loginResponse{
-			Token:              hasil.Token,
-			Identitas:          hasil.Identitas,
-			Nama:               hasil.Nama,
-			Peran:              hasil.Peran,
-			HarusGantiPassword: hasil.HarusGantiPassword,
-		})
-	})
-	_ = h
+	h := NewAuthHandler(svc)
+	mux.HandleFunc("POST /api/v1/auth/login", h.Login)
+	mux.Handle("POST /api/v1/auth/ganti-password",
+		RequireAuthGanti(rahasiaTes)(http.HandlerFunc(h.GantiPassword)))
 	return mux
 }
 
@@ -115,5 +90,41 @@ func TestLogin_BodyKosong(t *testing.T) {
 
 	if rec.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("status = %d, want 422", rec.Code)
+	}
+}
+
+func TestGantiPassword(t *testing.T) {
+	token, err := auth.CreateTokenGanti("DSN01", "dosen", true, rahasiaTes, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	berhasil := &service.LoginHasil{Token: "token-baru", Identitas: "DSN01", Peran: "dosen"}
+	const body = `{"password_baru":"kata-sandi-baru"}`
+
+	tests := []struct {
+		nama, token, body string
+		galat             error
+		want              int
+	}{
+		{"berhasil", token, body, nil, http.StatusOK},
+		{"sudah pernah ganti", token, body, service.ErrTidakPerluGanti, http.StatusConflict},
+		{"password tidak memenuhi syarat", token, body, service.ErrValidasiPassword, http.StatusUnprocessableEntity},
+		{"password kosong", token, `{"password_baru":""}`, nil, http.StatusUnprocessableEntity},
+		{"body rusak", token, `{`, nil, http.StatusBadRequest},
+		{"tanpa token", "", body, nil, http.StatusUnauthorized},
+	}
+	for _, tc := range tests {
+		t.Run(tc.nama, func(t *testing.T) {
+			router := buatRouterTes(&fakeAuthSvc{gantiHasil: berhasil, gantiErr: tc.galat})
+			req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/ganti-password", bytes.NewBufferString(tc.body))
+			if tc.token != "" {
+				req.Header.Set("Authorization", "Bearer "+tc.token)
+			}
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d", rec.Code, tc.want)
+			}
+		})
 	}
 }
