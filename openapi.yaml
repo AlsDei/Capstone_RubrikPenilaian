@@ -218,6 +218,29 @@ paths:
                 $ref: '#/components/schemas/Error'
         '422':
           $ref: '#/components/responses/Validasi422'
+    delete:
+      tags:
+      - Rubrik
+      summary: Menghapus rubrik yang belum terkunci dan belum dipakai komponen
+      x-peran:
+      - koordinator
+      responses:
+        '204':
+          description: Rubrik dihapus
+        '400':
+          $ref: '#/components/responses/BadRequest400'
+        '401':
+          $ref: '#/components/responses/Tidak401'
+        '403':
+          $ref: '#/components/responses/Dilarang403'
+        '404':
+          $ref: '#/components/responses/TidakAda404'
+        '409':
+          description: RUBRIK_TERKUNCI (sudah dipakai menilai) atau RUBRIK_DIPAKAI (masih dipakai komponen)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/rubrik/{id}/versi:
     parameters:
     - $ref: '#/components/parameters/Id'

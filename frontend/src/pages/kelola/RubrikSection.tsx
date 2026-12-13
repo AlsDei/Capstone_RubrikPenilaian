@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { Fragment, useRef, useState, type FormEvent } from 'react'
 import { api } from '../../api/client'
 import { ApiError } from '../../api/errors'
 import type { KriteriaInput, Paginated, Rubrik, RubrikRingkas } from '../../api/types'
@@ -161,6 +161,8 @@ export default function RubrikSection() {
     const [form, setForm] = useState<IsiForm | null>(null)
     const [sukses, setSukses] = useState<string | null>(null)
     const [galat, setGalat] = useState<string | null>(null)
+    const [hapusId, setHapusId] = useState<number | null>(null)
+    const [menghapus, setMenghapus] = useState(false)
 
     async function buka(id: number) {
         setGalat(null)
@@ -184,6 +186,30 @@ export default function RubrikSection() {
             reload()
         } catch (e) {
             setGalat(keApiError(e).message)
+        }
+    }
+
+    async function hapus(r: RubrikRingkas) {
+        setGalat(null)
+        setSukses(null)
+        setMenghapus(true)
+        try {
+            await api<void>(`/rubrik/${r.id}`, { method: 'DELETE' })
+            setSukses(`Rubrik ${r.nama} (versi ${r.versi}) dihapus.`)
+            setHapusId(null)
+            reload()
+        } catch (e) {
+            const g = keApiError(e)
+            setHapusId(null)
+            setGalat(
+                g.kode === 'RUBRIK_TERKUNCI' ? 'Rubrik ini sudah dipakai menilai sehingga tidak bisa dihapus.'
+                    : g.kode === 'RUBRIK_DIPAKAI' ? 'Rubrik ini masih dipakai komponen. Ganti rubrik pada komponen itu lebih dulu.'
+                        : g.status === 404 ? 'Rubrik tidak ditemukan.'
+                            : g.status === 0 ? 'Tidak dapat terhubung ke server. Coba lagi.' : g.message,
+            )
+            if (g.status === 404) reload()
+        } finally {
+            setMenghapus(false)
         }
     }
 
@@ -215,7 +241,8 @@ export default function RubrikSection() {
                         </thead>
                         <tbody>
                             {data.data.map((r) => (
-                                <tr key={r.id} className="border-b last:border-0">
+                                <Fragment key={r.id}>
+                                <tr className="border-b last:border-0">
                                     <td className="p-2">{r.kode}</td>
                                     <td className="p-2">{r.nama}</td>
                                     <td className="p-2">{r.versi}</td>
@@ -223,8 +250,26 @@ export default function RubrikSection() {
                                     <td className="flex gap-2 p-2">
                                         <button onClick={() => buka(r.id)} aria-label={`Ubah rubrik ${r.kode} versi ${r.versi}`} className="rounded-lg border px-2 py-1">Ubah</button>
                                         <button onClick={() => versiBaru(r.id)} aria-label={`Buat versi baru dari ${r.kode} versi ${r.versi}`} className="rounded-lg border px-2 py-1">Versi baru</button>
+                                        <button
+                                            onClick={() => setHapusId(r.id)} disabled={r.terkunci}
+                                            aria-label={`Hapus rubrik ${r.kode} versi ${r.versi}`}
+                                            title={r.terkunci ? 'Rubrik terkunci tidak bisa dihapus' : undefined}
+                                            className="rounded-lg border border-red-300 px-2 py-1 text-red-800 disabled:opacity-50"
+                                        >Hapus</button>
                                     </td>
                                 </tr>
+                                {hapusId === r.id && (
+                                    <tr className="border-b bg-red-50 last:border-0">
+                                        <td colSpan={5} className="p-3">
+                                            <div role="group" aria-label={`Konfirmasi hapus ${r.kode} versi ${r.versi}`} className="flex flex-wrap items-center gap-3 text-red-900">
+                                                <span>Hapus rubrik {r.nama} (versi {r.versi})? Tindakan ini tidak dapat dibatalkan.</span>
+                                                <button onClick={() => hapus(r)} disabled={menghapus} className="rounded-lg bg-red-700 px-3 py-1 text-white disabled:opacity-50">Ya, hapus</button>
+                                                <button onClick={() => setHapusId(null)} disabled={menghapus} className="rounded-lg border border-red-400 px-3 py-1">Batal</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )}
+                                </Fragment>
                             ))}
                         </tbody>
                     </table>

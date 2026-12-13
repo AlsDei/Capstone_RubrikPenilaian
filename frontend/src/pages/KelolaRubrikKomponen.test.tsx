@@ -79,6 +79,39 @@ describe('Kelola: Rubrik', () => {
         expect(await screen.findByRole('row', { name: /rubrik-terkunci.*2/ })).toBeInTheDocument()
     })
 
+    it('menghapus rubrik yang bebas setelah konfirmasi', async () => {
+        const user = userEvent.setup()
+        loginSebagaiKoordinator()
+        renderApp('/kelola')
+        await isiRubrik(user, 'rubrik-hapus', '100')
+        await simpanRubrik(user)
+        await user.click(await screen.findByRole('button', { name: 'Hapus rubrik rubrik-hapus versi 1' }))
+        await user.click(screen.getByRole('button', { name: 'Ya, hapus' }))
+        expect(await screen.findByText(/Rubrik Uji \(versi 1\) dihapus/)).toBeInTheDocument()
+        await waitFor(() => expect(screen.queryByRole('row', { name: /rubrik-hapus/ })).not.toBeInTheDocument())
+    })
+
+    it('batal konfirmasi tidak menghapus; rubrik terkunci tidak bisa dihapus', async () => {
+        const user = userEvent.setup()
+        loginSebagaiKoordinator()
+        renderApp('/kelola')
+        expect(await screen.findByRole('button', { name: 'Hapus rubrik rubrik-terkunci versi 1' })).toBeDisabled()
+        await user.click(screen.getByRole('button', { name: 'Hapus rubrik rubrik-user-requirement versi 1' }))
+        await user.click(screen.getByRole('button', { name: 'Batal' }))
+        expect(screen.queryByRole('button', { name: 'Ya, hapus' })).not.toBeInTheDocument()
+        expect(screen.getByRole('row', { name: /rubrik-user-requirement/ })).toBeInTheDocument()
+    })
+
+    it('rubrik yang masih dipakai komponen ditolak dengan pesan jelas', async () => {
+        const user = userEvent.setup()
+        loginSebagaiKoordinator()
+        renderApp('/kelola')
+        await user.click(await screen.findByRole('button', { name: 'Hapus rubrik rubrik-user-requirement versi 1' }))
+        await user.click(screen.getByRole('button', { name: 'Ya, hapus' }))
+        expect(await screen.findByText(/masih dipakai komponen/)).toBeInTheDocument()
+        expect(screen.getByRole('row', { name: /rubrik-user-requirement/ })).toBeInTheDocument()
+    })
+
     it('Versi baru dari daftar', async () => {
         const user = userEvent.setup()
         loginSebagaiKoordinator()

@@ -15,4 +15,4 @@ export function keApiError(e: unknown): ApiError {
     return e instanceof ApiError ? e : new ApiError(0, 'KESALAHAN_SERVER', 'Terjadi kesalahan tak terduga')
 }
 
-export const inputCls = 'mt-1 w-full rounded border px-2 py-1'
+export const inputCls = 'mt-1 w-full rounded-lg border px-2 py-1'
