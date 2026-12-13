@@ -5,7 +5,7 @@ data dari `seed` + `skrip/siapkan-data.mjs`). VPS tidak disentuh. Kode FE = `ori
 
 ## Aksesibilitas: /login, /penilaian/:id, /status (target: 0 pelanggaran serius dan kritis)
 - `a11y/axe-*.json`: axe-core 4.x lewat `@axe-core/playwright`, tag wcag2a/2aa/21a/21aa/22aa + best-practice, lebar 1280 dan 360 px, halaman sudah login (penilai RWS untuk /penilaian/1, koordinator untuk /status). Ringkasan: `a11y/axe-ringkasan.json`. **Hasil: 0 kritis, 0 serius, 0 sedang, 0 ringan pada ketiga halaman di kedua lebar.**
-- `a11y/lighthouse-*.html|json`: Lighthouse mode snapshot (DOM halaman yang sedang login), kategori Accessibility, desktop dan mobile. **Skor 100, tanpa audit gagal** (`a11y/lighthouse-ringkasan.json`).
+- `a11y/lighthouse-*-desktop.html`: Lighthouse mode snapshot (DOM halaman yang sedang login), kategori Accessibility, desktop (laporan HTML) dan mobile (hanya skor di `lighthouse-ringkasan.json`; laporan penuhnya dibuang agar PR kecil, bisa dibuat ulang dengan `skrip/lighthouse.mjs`). **Skor 100, tanpa audit gagal** (`a11y/lighthouse-ringkasan.json`).
 - `a11y/layar-*.png`: tangkapan layar halaman yang dipindai (membuktikan halaman yang dipindai adalah halaman sebenarnya, bukan redirect ke login).
 - Catatan: pemindaian otomatis tidak menggantikan uji keyboard dan kontras manual untuk alur penilai.
 
