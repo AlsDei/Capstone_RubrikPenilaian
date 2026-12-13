@@ -103,7 +103,7 @@ func (r *penilaianRepo) SimpanDrafTx(ctx context.Context, penugasanID int64, akt
 		KodeKelompok: kodeKelompok,
 		Komponen:     komponen,
 		NilaiLama:    nilaiLama,
-		NilaiBaru:    skor,
+		NilaiBaru:    ambilSkorPenilaian(ctx, tx, penugasanID), // seluruh skor, bukan hanya yang dikirim
 	}); err != nil {
 		return nil, err
 	}
@@ -164,20 +164,18 @@ func (r *penilaianRepo) KirimPenilaianTx(ctx context.Context, penugasanID int64,
 		if err := validasiKriteriaMilikRubrik(ctx, tx, rubrikID, skor); err != nil {
 			return nil, err
 		}
-		cat := ""
-		if catatan != nil {
-			cat = *catatan
-		}
+		// catatan nil (field tidak dikirim) mempertahankan catatan draf. COALESCE juga perlu di
+		// VALUES: kolomnya NOT NULL dan diperiksa sebelum ON CONFLICT.
 		var penilaianID int64
 		err = tx.QueryRowContext(ctx, `
 			INSERT INTO penilaian (penugasan_id, catatan, status, dikirim_pada, diubah_pada)
-			VALUES ($1, $2, 'dikirim', now(), now())
+			VALUES ($1, COALESCE($2::text, ''), 'dikirim', now(), now())
 			ON CONFLICT (penugasan_id) DO UPDATE
-			SET catatan = EXCLUDED.catatan,
+			SET catatan = COALESCE($2::text, penilaian.catatan),
 			    status = 'dikirim',
 			    dikirim_pada = COALESCE(penilaian.dikirim_pada, now()),
 			    diubah_pada = now()
-			RETURNING id`, penugasanID, cat).Scan(&penilaianID)
+			RETURNING id`, penugasanID, catatan).Scan(&penilaianID)
 		if err != nil {
 			return nil, err
 		}

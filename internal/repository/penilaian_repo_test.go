@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"reflect"
 	"testing"
 )
 
@@ -95,5 +96,77 @@ func TestPenilaianRepo_NilaiTotalDanHitungUlang(t *testing.T) {
 	}
 	if gabungan != want2 {
 		t.Fatalf("nilai_gabungan hasil_komponen = %q, want %q", gabungan, want2)
+	}
+}
+
+// Kirim tanpa field catatan (nil) tidak boleh menghapus catatan draf; "" yang dikirim
+// sengaja tetap mengosongkannya.
+func TestPenilaianRepo_KirimTanpaCatatanMempertahankanCatatan(t *testing.T) {
+	db := bukaDBTes(t)
+	d := siapkanData(t, db, 2)
+	repo := NewPenilaianRepo(db)
+	ctx := context.Background()
+	skor := []SkorItem{
+		{KriteriaID: d.kriteria[0], Nilai: 70},
+		{KriteriaID: d.kriteria[1], Nilai: 80},
+		{KriteriaID: d.kriteria[2], Nilai: 90},
+	}
+
+	if _, err := repo.SimpanDrafTx(ctx, d.penugasan[0], d.penilai[0], "catatan draf", skor); err != nil {
+		t.Fatal(err)
+	}
+	got, err := repo.KirimPenilaianTx(ctx, d.penugasan[0], d.penilai[0], nil, skor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Catatan != "catatan draf" {
+		t.Fatalf("catatan = %q, want %q", got.Catatan, "catatan draf")
+	}
+
+	kosong := ""
+	got, err = repo.KirimPenilaianTx(ctx, d.penugasan[0], d.penilai[0], &kosong, skor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Catatan != "" {
+		t.Fatalf("catatan = %q, want kosong", got.Catatan)
+	}
+
+	// Kirim pertama tanpa draf dan tanpa catatan harus tetap berhasil.
+	got, err = repo.KirimPenilaianTx(ctx, d.penugasan[1], d.penilai[1], nil, skor)
+	if err != nil {
+		t.Fatalf("kirim tanpa draf: %v", err)
+	}
+	if got.Catatan != "" {
+		t.Fatalf("catatan = %q, want kosong", got.Catatan)
+	}
+}
+
+// AC-9: menyimpan sebagian skor tetap mencatat seluruh skor pada nilai_baru.
+func TestPenilaianRepo_AuditSimpanSebagianMencatatSemuaSkor(t *testing.T) {
+	db := bukaDBTes(t)
+	d := siapkanData(t, db, 1)
+	repo := NewPenilaianRepo(db)
+	ctx := context.Background()
+	penuh := []SkorItem{
+		{KriteriaID: d.kriteria[0], Nilai: 60},
+		{KriteriaID: d.kriteria[1], Nilai: 70},
+		{KriteriaID: d.kriteria[2], Nilai: 80},
+	}
+	sebagian := []SkorItem{{KriteriaID: d.kriteria[1], Nilai: 75}}
+
+	for _, skor := range [][]SkorItem{penuh, sebagian} {
+		if _, err := repo.SimpanDrafTx(ctx, d.penugasan[0], d.penilai[0], "", skor); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	log := bacaAuditSkor(t, db, d.kode)
+	if len(log) != 2 {
+		t.Fatalf("baris audit = %d, want 2", len(log))
+	}
+	want := []SkorItem{penuh[0], sebagian[0], penuh[2]}
+	if got := sebagaiSkor(t, log[1].baru); !reflect.DeepEqual(got, want) {
+		t.Fatalf("nilai_baru = %v, want %v", got, want)
 	}
 }
