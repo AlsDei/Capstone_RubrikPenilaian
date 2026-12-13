@@ -282,6 +282,50 @@ describe('Status komponen', () => {
         expect(jumlahPermintaan).toBe(1)
     })
 
+    it('klik cepat lima kali pada Buka kembali hanya mengirim satu permintaan', async () => {
+        const user = userEvent.setup()
+        let jumlahPermintaan = 0
+        server.use(
+            http.post('*/api/v1/hasil/:kodeKelompok/:komponen/buka-kembali', async () => {
+                jumlahPermintaan += 1
+                await delay(50)
+            }),
+        )
+        loginSebagaiKoordinator()
+        renderApp('/status')
+        await bukaDetail(user, 'CP-2026-1-04')
+        await user.click(screen.getByRole('button', { name: 'Buka kembali' }))
+        const dialog = screen.getByRole('dialog')
+        await user.type(within(dialog).getByLabelText('Alasan'), 'Koreksi skor penilai')
+        const tombol = within(dialog).getByRole('button', { name: 'Buka kembali' })
+
+        for (let i = 0; i < 5; i += 1) fireEvent.click(tombol)
+
+        await screen.findByRole('status')
+        expect(jumlahPermintaan).toBe(1)
+    })
+
+    it('klik cepat lima kali pada Rilis hanya mengirim satu permintaan', async () => {
+        const user = userEvent.setup()
+        vi.spyOn(window, 'confirm').mockReturnValue(true)
+        let jumlahPermintaan = 0
+        server.use(
+            http.post('*/api/v1/hasil/:kodeKelompok/:komponen/rilis', async () => {
+                jumlahPermintaan += 1
+                await delay(50)
+            }),
+        )
+        loginSebagaiKoordinator()
+        renderApp('/status')
+        await bukaDetail(user, 'CP-2026-1-04')
+        const tombol = screen.getByRole('button', { name: 'Rilis' })
+
+        for (let i = 0; i < 5; i += 1) fireEvent.click(tombol)
+
+        await screen.findByRole('status')
+        expect(jumlahPermintaan).toBe(1)
+    })
+
     it('detail pilihan terbaru menang atas respons lambat dari pilihan sebelumnya', async () => {
         const user = userEvent.setup()
         server.use(
