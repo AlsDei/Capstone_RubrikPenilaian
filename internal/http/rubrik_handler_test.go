@@ -46,6 +46,11 @@ func (f *fakeRubrikSvc) BuatVersi(_ context.Context, id int64) (*repository.Rubr
 	f.id = id
 	return &repository.RubrikDetail{ID: id + 1, Versi: 2, Kriteria: []repository.KriteriaDetail{}}, f.err
 }
+func (f *fakeRubrikSvc) Hapus(_ context.Context, id int64) error {
+	f.dipanggil++
+	f.id = id
+	return f.err
+}
 
 func panggilRubrik(t *testing.T, f *fakeRubrikSvc, peran, metode, url, body string) *httptest.ResponseRecorder {
 	t.Helper()
@@ -67,6 +72,7 @@ var rutRubrik = []struct{ metode, url, body string }{
 	{"GET", "/api/v1/rubrik", ""},
 	{"GET", "/api/v1/rubrik/1", ""},
 	{"PUT", "/api/v1/rubrik/1", bodyRubrikSah},
+	{"DELETE", "/api/v1/rubrik/1", ""},
 	{"POST", "/api/v1/rubrik/1/versi", ""},
 }
 
@@ -149,6 +155,7 @@ func TestRubrikPemetaanGalat(t *testing.T) {
 		{service.ErrRubrikTidakAda, 404, "TIDAK_DITEMUKAN"},
 		{service.ErrKodeRubrikSudahAda, 409, "KODE_SUDAH_ADA"},
 		{service.ErrRubrikTerkunci, 409, "RUBRIK_TERKUNCI"},
+		{service.ErrRubrikDipakai, 409, "RUBRIK_DIPAKAI"},
 		{context.DeadlineExceeded, 500, "KESALAHAN_SERVER"},
 	} {
 		for _, r := range rutRubrik {
@@ -221,5 +228,13 @@ func TestRubrikDaftar(t *testing.T) {
 		if rec := panggilRubrik(t, f, "koordinator", "GET", "/api/v1/rubrik"+q, ""); rec.Code != 422 || f.dipanggil != 0 {
 			t.Errorf("%s: status=%d", q, rec.Code)
 		}
+	}
+}
+
+func TestRubrikHapusBerhasil204(t *testing.T) {
+	f := &fakeRubrikSvc{}
+	rec := panggilRubrik(t, f, "koordinator", "DELETE", "/api/v1/rubrik/5", "")
+	if rec.Code != http.StatusNoContent || rec.Body.Len() != 0 || f.id != 5 {
+		t.Fatalf("status=%d body=%q id=%d, want 204 kosong id=5", rec.Code, rec.Body.String(), f.id)
 	}
 }

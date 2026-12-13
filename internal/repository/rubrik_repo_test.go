@@ -386,3 +386,63 @@ func TestRubrikDaftar(t *testing.T) {
 		t.Fatalf("kosong=%v err=%v", kosong, err)
 	}
 }
+
+func TestRubrikHapus(t *testing.T) {
+	db := bukaDBTes(t)
+	ctx := context.Background()
+	repo := NewRubrikRepo(db)
+
+	t.Run("rubrik bebas terhapus beserta kriterianya", func(t *testing.T) {
+		kode := kodeRubrikUji(t)
+		hapusRubrikUji(t, db, kode)
+		d, err := repo.Buat(ctx, rubrikUji(kode))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := repo.Hapus(ctx, d.ID); err != nil {
+			t.Fatalf("Hapus: %v", err)
+		}
+		if _, err := repo.Detail(ctx, d.ID); !errors.Is(err, ErrTidakDitemukan) {
+			t.Fatalf("Detail setelah hapus: err = %v, want ErrTidakDitemukan", err)
+		}
+		var n int
+		if err := db.QueryRow(`SELECT count(*) FROM kriteria WHERE rubrik_id = $1`, d.ID).Scan(&n); err != nil || n != 0 {
+			t.Fatalf("kriteria tersisa = %d err=%v", n, err)
+		}
+	})
+	t.Run("tidak ada", func(t *testing.T) {
+		if err := repo.Hapus(ctx, -1); !errors.Is(err, ErrTidakDitemukan) {
+			t.Fatalf("err = %v, want ErrTidakDitemukan", err)
+		}
+	})
+	t.Run("terkunci", func(t *testing.T) {
+		kode := kodeRubrikUji(t) + "k"
+		hapusRubrikUji(t, db, kode)
+		d, err := repo.Buat(ctx, rubrikUji(kode))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(`UPDATE rubrik SET terkunci = TRUE WHERE id = $1`, d.ID); err != nil {
+			t.Fatal(err)
+		}
+		if err := repo.Hapus(ctx, d.ID); !errors.Is(err, ErrRubrikTerkunci) {
+			t.Fatalf("err = %v, want ErrRubrikTerkunci", err)
+		}
+	})
+	t.Run("masih dipakai komponen", func(t *testing.T) {
+		kode := kodeRubrikUji(t) + "m"
+		hapusRubrikUji(t, db, kode)
+		d, err := repo.Buat(ctx, rubrikUji(kode))
+		if err != nil {
+			t.Fatal(err)
+		}
+		komp := "uji-" + kode
+		if _, err := db.Exec(`INSERT INTO komponen (kode, nama, rubrik_id, bobot_komponen) VALUES ($1, 'Uji', $2, 1)`, komp, d.ID); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _, _ = db.Exec(`DELETE FROM komponen WHERE kode = $1`, komp) })
+		if err := repo.Hapus(ctx, d.ID); !errors.Is(err, ErrRubrikDipakai) {
+			t.Fatalf("err = %v, want ErrRubrikDipakai", err)
+		}
+	})
+}

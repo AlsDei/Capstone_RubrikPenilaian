@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { api } from '../api/client'
 import { ApiError } from '../api/errors'
+import RentangNilai from '../components/RentangNilai'
 import { useFetch } from '../hooks/useFetch'
 import { Galat, Memuat } from '../components/StateBox'
 import type { Penilaian, PenilaianInput } from '../api/types'
@@ -144,12 +145,12 @@ function FormPenilaian({ data, penugasanId, reload }: { data: Penilaian; penugas
                         <tbody>
                             {kriteria.map((k, i) => (
                                 <tr key={k.id} className="border-b align-top last:border-0">
-                                    <td className="p-2">
+                                    <td className="p-2 align-middle">
                                         <label htmlFor={`nilai-${k.id}`} className="block font-medium">{k.nama}</label>
                                         <span className="text-xs text-gray-600">CPMK {k.cpmk}, bobot {k.bobot}</span>
                                     </td>
-                                    <td className="p-2 text-gray-700">{k.deskripsi ?? '—'}</td>
-                                    <td className="p-2">
+                                    <td className="p-2 text-gray-700"><RentangNilai teks={k.deskripsi} /></td>
+                                    <td className="p-2 align-middle">
                                         <input
                                             id={`nilai-${k.id}`} inputMode="numeric" disabled={terkunci}
                                             aria-invalid={!!errors.nilai?.[i]} aria-describedby={`err-${k.id}`}

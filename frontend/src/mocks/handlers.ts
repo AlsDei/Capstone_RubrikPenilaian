@@ -521,6 +521,15 @@ export const handlersRubrikNilai = [
         r.kriteria = b.kriteria.map((k, i) => ({ id: 300 + i, ...k }))
         return HttpResponse.json(r)
     }),
+    http.delete('*/api/v1/rubrik/:id', ({ params }) => {
+        const idx = mockDb.state.rubrik.findIndex((x) => x.id === Number(params.id))
+        if (idx < 0) return galat(404, 'TIDAK_DITEMUKAN', 'rubrik tidak ditemukan')
+        const r = mockDb.state.rubrik[idx]
+        if (r.terkunci) return galat(409, 'RUBRIK_TERKUNCI', 'rubrik sudah dipakai menilai')
+        if (komponen.some((k) => k.rubrik_id === r.id)) return galat(409, 'RUBRIK_DIPAKAI', 'rubrik masih dipakai komponen')
+        mockDb.state.rubrik.splice(idx, 1)
+        return new HttpResponse(null, { status: 204 })
+    }),
     http.post('*/api/v1/rubrik/:id/versi', ({ params }) => {
         const r = mockDb.state.rubrik.find((x) => x.id === Number(params.id))
         if (!r) return galat(404, 'TIDAK_DITEMUKAN', 'rubrik tidak ditemukan')

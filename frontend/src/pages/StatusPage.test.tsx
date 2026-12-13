@@ -26,6 +26,19 @@ describe('Status komponen', () => {
         expect(screen.getByRole('row', { name: /CP-2026-1-05/ })).toBeInTheDocument()
     })
 
+    it('membuka detail menggulir layar ke panel detail dan menandai barisnya', async () => {
+        const user = userEvent.setup()
+        const gulir = vi.fn()
+        Element.prototype.scrollIntoView = gulir
+        loginSebagaiKoordinator()
+        renderApp('/status')
+
+        const row = await bukaDetail(user, 'CP-2026-1-01')
+        await screen.findByRole('heading', { name: /Detail CP-2026-1-01/ })
+        await waitFor(() => expect(gulir).toHaveBeenCalled())
+        expect(row).toHaveClass('bg-blue-50')
+    })
+
     it('filter kelompok yang tidak cocok menampilkan keadaan kosong', async () => {
         const user = userEvent.setup()
         loginSebagaiKoordinator()

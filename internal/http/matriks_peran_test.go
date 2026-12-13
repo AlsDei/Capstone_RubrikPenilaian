@@ -48,6 +48,7 @@ var ruteMatriks = []struct {
 	{"GET", "/api/v1/rubrik", []string{"koordinator"}},
 	{"GET", "/api/v1/rubrik/{id}", []string{"koordinator"}},
 	{"PUT", "/api/v1/rubrik/{id}", []string{"koordinator"}},
+	{"DELETE", "/api/v1/rubrik/{id}", []string{"koordinator"}},
 	{"POST", "/api/v1/rubrik/{id}/versi", []string{"koordinator"}},
 	{"GET", "/api/v1/kelompok/{kode_kelompok}/nilai", []string{"mahasiswa", "koordinator"}},
 }

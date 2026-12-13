@@ -19,6 +19,7 @@ type RubrikUseCase interface {
 	Detail(ctx context.Context, id int64) (*repository.RubrikDetail, error)
 	Ubah(ctx context.Context, id int64, in repository.RubrikMasuk) (*repository.RubrikDetail, error)
 	BuatVersi(ctx context.Context, id int64) (*repository.RubrikDetail, error)
+	Hapus(ctx context.Context, id int64) error
 }
 
 type RubrikHandler struct {
@@ -36,6 +37,7 @@ func (h *RubrikHandler) Rute(mux *http.ServeMux, jwtSecret []byte) {
 	mux.Handle("GET /api/v1/rubrik", koordinator(http.HandlerFunc(h.Daftar)))
 	mux.Handle("GET /api/v1/rubrik/{id}", koordinator(http.HandlerFunc(h.Detail)))
 	mux.Handle("PUT /api/v1/rubrik/{id}", koordinator(http.HandlerFunc(h.Ubah)))
+	mux.Handle("DELETE /api/v1/rubrik/{id}", koordinator(http.HandlerFunc(h.Hapus)))
 	mux.Handle("POST /api/v1/rubrik/{id}/versi", koordinator(http.HandlerFunc(h.BuatVersi)))
 }
 
@@ -178,6 +180,20 @@ func (h *RubrikHandler) BuatVersi(w http.ResponseWriter, r *http.Request) {
 	tulisJSON(w, http.StatusCreated, d)
 }
 
+// Hapus DELETE /api/v1/rubrik/{id}.
+func (h *RubrikHandler) Hapus(w http.ResponseWriter, r *http.Request) {
+	id, ok := parseIDPath(r)
+	if !ok {
+		tulisError(w, http.StatusBadRequest, "PERMINTAAN_RUSAK", "id rubrik harus berupa angka positif")
+		return
+	}
+	if err := h.svc.Hapus(r.Context(), id); err != nil {
+		tulisErrorRubrik(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func tulisErrorRubrik(w http.ResponseWriter, err error) {
 	var ve *service.ValidasiError
 	switch {
@@ -189,6 +205,8 @@ func tulisErrorRubrik(w http.ResponseWriter, err error) {
 		tulisError(w, http.StatusConflict, "KODE_SUDAH_ADA", "kode rubrik sudah dipakai")
 	case errors.Is(err, service.ErrRubrikTerkunci):
 		tulisError(w, http.StatusConflict, "RUBRIK_TERKUNCI", "rubrik sudah dipakai menilai; buat versi baru untuk mengubahnya")
+	case errors.Is(err, service.ErrRubrikDipakai):
+		tulisError(w, http.StatusConflict, "RUBRIK_DIPAKAI", "rubrik masih dipakai komponen; ubah komponen lebih dulu")
 	default:
 		tulisError(w, http.StatusInternalServerError, "KESALAHAN_SERVER", "terjadi kesalahan pada server")
 	}

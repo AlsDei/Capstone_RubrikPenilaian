@@ -42,6 +42,11 @@ func (f *fakeRubrikRepo) BuatVersi(_ context.Context, id int64) (*repository.Rub
 	f.id = id
 	return f.hasil, f.err
 }
+func (f *fakeRubrikRepo) Hapus(_ context.Context, id int64) error {
+	f.dipanggil++
+	f.id = id
+	return f.err
+}
 
 func rubrikSah() repository.RubrikMasuk {
 	return repository.RubrikMasuk{
@@ -163,6 +168,7 @@ func TestRubrikPemetaanGalat(t *testing.T) {
 		{repository.ErrTidakDitemukan, ErrRubrikTidakAda},
 		{repository.ErrKodeRubrikAda, ErrKodeRubrikSudahAda},
 		{repository.ErrRubrikTerkunci, ErrRubrikTerkunci},
+		{repository.ErrRubrikDipakai, ErrRubrikDipakai},
 	} {
 		svc := NewRubrikService(&fakeRubrikRepo{err: tc.repoErr})
 		if _, err := svc.Buat(context.Background(), rubrikSah()); !errors.Is(err, tc.want) {
@@ -202,5 +208,18 @@ func TestRubrikDaftarOffset(t *testing.T) {
 	}
 	if f.id != 5*1000+10 { // limit 5, offset 10
 		t.Fatalf("limit/offset salah: %d", f.id)
+	}
+}
+
+func TestRubrikHapusPetaGalat(t *testing.T) {
+	for _, tc := range []struct{ repoErr, want error }{
+		{nil, nil},
+		{repository.ErrTidakDitemukan, ErrRubrikTidakAda},
+		{repository.ErrRubrikTerkunci, ErrRubrikTerkunci},
+		{repository.ErrRubrikDipakai, ErrRubrikDipakai},
+	} {
+		if err := NewRubrikService(&fakeRubrikRepo{err: tc.repoErr}).Hapus(context.Background(), 1); !errors.Is(err, tc.want) {
+			t.Errorf("Hapus: err = %v, want %v", err, tc.want)
+		}
 	}
 }

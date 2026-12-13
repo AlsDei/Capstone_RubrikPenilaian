@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { ApiError } from '../api/errors'
@@ -34,6 +34,14 @@ export default function StatusPage() {
         useFetch<Paginated<KomponenItem>>('/komponen?halaman=1&per_halaman=100')
     const kelompokDetail = params.get('kelompok')
     const komponenDetail = params.get('detail_komponen')
+    const panelDetail = useRef<HTMLDivElement>(null)
+
+    // Detail tampil di bawah tabel; gulir ke sana agar pengguna tahu panelnya sudah terbuka.
+    useEffect(() => {
+        if (!kelompokDetail || !komponenDetail) return
+        const kurangGerak = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        panelDetail.current?.scrollIntoView?.({ behavior: kurangGerak ? 'auto' : 'smooth', block: 'start' })
+    }, [kelompokDetail, komponenDetail])
 
     function ubahFilter(nama: 'kode_kelompok' | 'komponen', nilai: string) {
         setParams((sebelumnya) => {
@@ -117,7 +125,10 @@ export default function StatusPage() {
                                     queryDetail.set('kelompok', hasil.kode_kelompok)
                                     queryDetail.set('detail_komponen', hasil.komponen)
                                     return (
-                                        <tr key={`${hasil.kode_kelompok}:${hasil.komponen}`} className="border-b last:border-0">
+                                        <tr
+                                            key={`${hasil.kode_kelompok}:${hasil.komponen}`}
+                                            className={`border-b last:border-0 ${hasil.kode_kelompok === kelompokDetail && hasil.komponen === komponenDetail ? 'bg-blue-50' : ''}`}
+                                        >
                                             <td className="whitespace-nowrap p-2">{hasil.nama_kelompok ?? hasil.kode_kelompok}</td>
                                             <td className="p-2">{hasil.nama_komponen ?? hasil.komponen}</td>
                                             <td className="p-2">{hasil.nilai_gabungan ?? '—'}</td>
@@ -158,12 +169,14 @@ export default function StatusPage() {
             )}
 
             {kelompokDetail && komponenDetail && (
-                <PanelDetail
-                    key={`${kelompokDetail}:${komponenDetail}`}
-                    kodeKelompok={kelompokDetail}
-                    komponen={komponenDetail}
-                    reloadDaftar={reload}
-                />
+                <div ref={panelDetail} className="scroll-mt-24">
+                    <PanelDetail
+                        key={`${kelompokDetail}:${komponenDetail}`}
+                        kodeKelompok={kelompokDetail}
+                        komponen={komponenDetail}
+                        reloadDaftar={reload}
+                    />
+                </div>
             )}
         </section>
     )
@@ -246,7 +259,7 @@ function PanelDetail({
 
     const penilai = data.penilai
     return (
-        <section className="mt-8 border-t pt-5">
+        <section className="mt-8 rounded-lg border bg-white p-5 shadow-kartu">
             <h2 className="mb-3 text-lg font-semibold">
                 Detail {data.kode_kelompok} · {data.nama_komponen ?? data.komponen}
             </h2>

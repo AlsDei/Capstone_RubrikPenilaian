@@ -16,6 +16,7 @@ var (
 	ErrRubrikTidakAda     = errors.New("rubrik tidak ditemukan")
 	ErrKodeRubrikSudahAda = errors.New("kode rubrik sudah ada")
 	ErrRubrikTerkunci     = errors.New("rubrik sudah dipakai menilai dan tidak dapat diubah")
+	ErrRubrikDipakai      = errors.New("rubrik masih dipakai komponen")
 )
 
 // ValidasiError membawa pesan per field untuk respons 422 (field detail).
@@ -93,6 +94,11 @@ func (s *RubrikService) BuatVersi(ctx context.Context, id int64) (*repository.Ru
 	return d, nil
 }
 
+// Hapus menghapus rubrik yang belum dipakai (DELETE /api/v1/rubrik/{id}).
+func (s *RubrikService) Hapus(ctx context.Context, id int64) error {
+	return petaGalatRubrik(s.repo.Hapus(ctx, id))
+}
+
 func petaGalatRubrik(err error) error {
 	switch {
 	case errors.Is(err, repository.ErrTidakDitemukan):
@@ -101,6 +107,8 @@ func petaGalatRubrik(err error) error {
 		return ErrKodeRubrikSudahAda
 	case errors.Is(err, repository.ErrRubrikTerkunci):
 		return ErrRubrikTerkunci
+	case errors.Is(err, repository.ErrRubrikDipakai):
+		return ErrRubrikDipakai
 	case errors.Is(err, repository.ErrKodeRubrikBerubah):
 		return &ValidasiError{Detail: map[string]string{"kode": "tidak dapat diubah; buat rubrik baru atau versi baru"}}
 	default:

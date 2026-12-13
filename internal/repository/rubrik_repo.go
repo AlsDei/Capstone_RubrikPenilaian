@@ -14,6 +14,7 @@ var (
 	ErrKodeRubrikAda     = errors.New("kode rubrik sudah ada")
 	ErrRubrikTerkunci    = errors.New("rubrik sudah dipakai menilai")
 	ErrKodeRubrikBerubah = errors.New("kode rubrik tidak dapat diubah")
+	ErrRubrikDipakai     = errors.New("rubrik dipakai komponen")
 )
 
 // RubrikRingkas adalah satu baris daftar rubrik (skema RubrikRingkas di openapi.yaml).
@@ -53,6 +54,9 @@ type RubrikRepo interface {
 	Ubah(ctx context.Context, id int64, in RubrikMasuk) (*RubrikDetail, error)
 	// BuatVersi menyalin rubrik menjadi versi berikutnya dari kode yang sama (belum terkunci).
 	BuatVersi(ctx context.Context, id int64) (*RubrikDetail, error)
+	// Hapus menghapus rubrik beserta kriterianya. ErrTidakDitemukan bila tidak ada;
+	// ErrRubrikTerkunci bila terkunci atau sudah ada skor; ErrRubrikDipakai bila masih dipakai komponen.
+	Hapus(ctx context.Context, id int64) error
 }
 
 type rubrikRepo struct {
@@ -256,6 +260,49 @@ func (r *rubrikRepo) BuatVersi(ctx context.Context, id int64) (*RubrikDetail, er
 		return nil, err
 	}
 	return d, nil
+}
+
+func (r *rubrikRepo) Hapus(ctx context.Context, id int64) error {
+	tx, err := r.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	var terkunci bool
+	err = tx.QueryRowContext(ctx, `SELECT terkunci FROM rubrik WHERE id = $1 FOR UPDATE`, id).Scan(&terkunci)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrTidakDitemukan
+	}
+	if err != nil {
+		return err
+	}
+	if terkunci {
+		return ErrRubrikTerkunci
+	}
+	dipakaiKomponen, err := adaBaris(ctx, tx, `SELECT EXISTS (SELECT 1 FROM komponen WHERE rubrik_id = $1)`, id)
+	if err != nil {
+		return err
+	}
+	if dipakaiKomponen {
+		return ErrRubrikDipakai
+	}
+	dipakaiSkor, err := adaBaris(ctx, tx, `
+		SELECT EXISTS (SELECT 1 FROM skor s JOIN kriteria k ON k.id = s.kriteria_id
+		               WHERE k.rubrik_id = $1)`, id)
+	if err != nil {
+		return err
+	}
+	if dipakaiSkor {
+		return ErrRubrikTerkunci
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM rubrik WHERE id = $1`, id); err != nil {
+		if kodePg(err) == pgPelanggaranFK { // komponen atau skor masuk bersamaan
+			return ErrRubrikDipakai
+		}
+		return err
+	}
+	return tx.Commit()
 }
 
 // kunciKodeRubrik mengambil advisory lock selama transaksi untuk satu kode rubrik.
